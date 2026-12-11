@@ -29,7 +29,7 @@
   "bugs": "https://github.com/itsaorg/ts-blueprint/issues",
   "homepage": "https://itsaorg.github.io/ts-blueprint/",
   "engines": {
-    "node": "26"
+    "node": ">=26.0.0 <27.0.0"
   },
   "files": [
     "dist/",
@@ -93,6 +93,7 @@
     "setup": "node .devenv/setup.mjs",
     "git:setup": "node .devenv/tools/git/setup.mjs",
     "git:tag:version": "node .devenv/tools/git/tag-version.mjs",
+    "git:pull": "node .devenv/tools/git/pull.mjs",
     "node:setup": "node .devenv/tools/node/setup.mjs",
     "npm:setup": "node .devenv/tools/npm/setup.mjs",
     "gf:setup": "node .devenv/tools/git-flow/setup.mjs",
