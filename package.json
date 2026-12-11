@@ -98,6 +98,8 @@
     "gf:setup": "node .devenv/tools/git-flow/setup.mjs",
     "gh:setup": "node .devenv/tools/gh/setup.mjs",
     "gh:label:sync": "node .devenv/tools/gh/label/sync.mjs",
+    "gh:pr:dependabot": "node .devenv/tools/gh/pr/dependabot.mjs",
+    "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
     "gf:feature:start": "node .devenv/tools/git-flow/feature/start.mjs",
     "gf:feature:publish": "node .devenv/tools/git-flow/feature/publish.mjs",
     "gf:feature:finish": "node .devenv/tools/git-flow/feature/finish.mjs",

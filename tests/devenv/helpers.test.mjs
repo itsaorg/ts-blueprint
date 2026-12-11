@@ -259,6 +259,7 @@ describe("git-flow finish helpers", () => {
     expect(parseFinishArgs(["--base", "main", "--allow-unapproved", "--pr", "25"])).toEqual({
       base: "main",
       allowUnapproved: true,
+      admin: false,
       prNumber: "25",
       mergeStrategy: undefined,
       rest: [],
@@ -266,6 +267,7 @@ describe("git-flow finish helpers", () => {
     expect(parseFinishArgs(["--merge", "--pr", "26"])).toEqual({
       base: undefined,
       allowUnapproved: false,
+      admin: false,
       prNumber: "26",
       mergeStrategy: "merge",
       rest: [],
@@ -273,8 +275,17 @@ describe("git-flow finish helpers", () => {
     expect(parseFinishArgs(["--squash"])).toEqual({
       base: undefined,
       allowUnapproved: false,
+      admin: false,
       prNumber: undefined,
       mergeStrategy: "squash",
+      rest: [],
+    });
+    expect(parseFinishArgs(["--allow-unapproved", "--admin", "--merge", "--pr", "27"])).toEqual({
+      base: undefined,
+      allowUnapproved: true,
+      admin: true,
+      prNumber: "27",
+      mergeStrategy: "merge",
       rest: [],
     });
   });
