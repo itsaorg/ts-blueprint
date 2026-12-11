@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3
+
+### Patch Changes
+
+- f3419e1: Add npm run gh:pr:dependabot to list, merge (into develop only) or close Dependabot pull requests
+- 68b89ea: Add an opt-in --admin flag to the gf:*:finish scripts and gh:pr:dependabot merge so a solo maintainer can merge past a required-review rule, with a merge commit only
+- f4a567d: Add npm run gf:release:backmerge to merge main back into develop after a release, with --admin and --no-merge
+- 01de541: Use the explicit engines range >=26.0.0 <27.0.0 and add npm run git:pull to fast-forward the current branch from origin
+
 ## 1.0.2
 
 ### Patch Changes
