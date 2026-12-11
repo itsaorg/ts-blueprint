@@ -10,13 +10,16 @@
  * rebase (once) when the branch is behind or conflicts, waits for
  * green checks, then merges with a merge commit and deletes the
  * branch. `close <n>` closes an obsolete or failing one with a
- * comment and deletes its branch. It exits non-zero when a check
+ * comment and deletes its branch. `--admin` merges with admin
+ * rights past a required-review rule (merge commit only, for a
+ * solo maintainer). It exits non-zero when a check
  * fails or the wait runs out (default 20 minutes).
  *
  * HOW TO RUN:
  *   npm run gh:pr:dependabot -- list
  *   npm run gh:pr:dependabot -- merge 11 --review-file .git/review.md
  *   npm run gh:pr:dependabot -- merge 11 --timeout-minutes 30
+ *   npm run gh:pr:dependabot -- merge 11 --admin
  *   npm run gh:pr:dependabot -- close 12 --comment-file .git/close.md
  *
  * ---------------------------------------------------------------
@@ -51,7 +54,7 @@ const FIELDS =
   "number,title,author,state,headRefName,baseRefName,mergeStateStatus,statusCheckRollup,url";
 const BAD = ["FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"];
 const USAGE =
-  "usage: npm run gh:pr:dependabot -- list | merge <n> [--review-file <path>] [--timeout-minutes <m>] | close <n> --comment-file <path>";
+  "usage: npm run gh:pr:dependabot -- list | merge <n> [--review-file <path>] [--timeout-minutes <m>] [--admin] | close <n> --comment-file <path>";
 
 /**
  * Runs gh and returns trimmed stdout; throws on failure.
@@ -205,7 +208,8 @@ for (;;) {
   await sleep(20_000);
 }
 
-logGo(`gh pr merge ${number} --merge --delete-branch`);
-gh(["pr", "merge", number, "--merge", "--delete-branch"]);
+const admin = rest.includes("--admin") ? ["--admin"] : [];
+logGo(`gh pr merge ${number} --merge${admin.length ? " --admin" : ""} --delete-branch`);
+gh(["pr", "merge", number, "--merge", ...admin, "--delete-branch"]);
 logOk(`merged #${number} into ${pr.baseRefName}`);
 boxDone("gh:pr:dependabot merge");

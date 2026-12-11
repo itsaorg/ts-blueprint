@@ -238,7 +238,7 @@ export async function resolveMergeStrategy(options = {}) {
  *
  * @param {string | number} number - PR number.
  * @param {FinishableType} type - Branch type.
- * @param {{ mergeStrategy?: "merge" | "squash" }} [options] - Optional strategy override.
+ * @param {{ mergeStrategy?: "merge" | "squash", admin?: boolean }} [options] - Optional strategy override; `admin` adds `--admin` (merge commit only).
  * @returns {Promise<{ ok: boolean }>} Outcome.
  *
  * @example
@@ -250,12 +250,24 @@ export async function mergePullRequest(number, type, options = {}) {
     type,
     mergeStrategy: options.mergeStrategy,
   });
+  if (options.admin && strategy !== "merge") {
+    logError("--admin merges with a merge commit only; drop --squash.");
+    return { ok: false };
+  }
   const flag = strategy === "squash" ? "--squash" : "--merge";
-  logGo(`gh pr merge ${number} ${flag} --delete-branch=false`);
-  const result = spawnSync("gh", ["pr", "merge", String(number), flag, "--delete-branch=false"], {
-    cwd: repoRoot,
-    stdio: "inherit",
-  });
+  const extra = options.admin ? ["--admin"] : [];
+  if (options.admin) {
+    logInfo("--admin: using admin rights to pass the base branch policy (solo maintainer).");
+  }
+  logGo(`gh pr merge ${number} ${flag}${options.admin ? " --admin" : ""} --delete-branch=false`);
+  const result = spawnSync(
+    "gh",
+    ["pr", "merge", String(number), flag, ...extra, "--delete-branch=false"],
+    {
+      cwd: repoRoot,
+      stdio: "inherit",
+    },
+  );
   if ((result.status ?? 1) !== 0) {
     logError(`gh pr merge #${number} failed`);
     return { ok: false };
@@ -457,7 +469,7 @@ export async function requireApprovedReview(pr, options = {}) {
  * Runs finish SOPs: publish check, PR resolve, CI, approve, merge, cleanup.
  *
  * @param {FinishableType} type - Branch type.
- * @param {{ base?: string, allowUnapproved?: boolean, prNumber?: string, mergeStrategy?: "merge" | "squash" }} [options] - Optional overrides.
+ * @param {{ base?: string, allowUnapproved?: boolean, admin?: boolean, prNumber?: string, mergeStrategy?: "merge" | "squash" }} [options] - Optional overrides.
  * @returns {Promise<{ ok: boolean }>} Outcome.
  *
  * @example
@@ -565,6 +577,7 @@ export async function finishAfterMerge(type, options = {}) {
       !(
         await mergePullRequest(pr.number, type, {
           mergeStrategy: options.mergeStrategy,
+          admin: Boolean(options.admin),
         })
       ).ok
     ) {
@@ -618,10 +631,10 @@ export async function finishAfterMerge(type, options = {}) {
 }
 
 /**
- * Parses `--base`, `--allow-unapproved`, `--pr`, `--merge`, and `--squash` from argv.
+ * Parses `--base`, `--allow-unapproved`, `--admin`, `--pr`, `--merge`, and `--squash` from argv.
  *
  * @param {string[]} args - CLI args.
- * @returns {{ base?: string, allowUnapproved: boolean, prNumber?: string, mergeStrategy?: "merge" | "squash", rest: string[] }} Parsed pieces.
+ * @returns {{ base?: string, allowUnapproved: boolean, admin: boolean, prNumber?: string, mergeStrategy?: "merge" | "squash", rest: string[] }} Parsed pieces.
  *
  * @example
  * parseBaseArgs(["--base", "main", "--allow-unapproved", "--merge"]);
@@ -635,7 +648,12 @@ export function parseBaseArgs(args) {
   /** @type {"merge" | "squash" | undefined} */
   let mergeStrategy;
   let allowUnapproved = false;
+  let admin = false;
   for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === "--admin") {
+      admin = true;
+      continue;
+    }
     if (args[i] === "--base") {
       base = args[i + 1];
       i += 1;
@@ -660,7 +678,7 @@ export function parseBaseArgs(args) {
     }
     rest.push(args[i]);
   }
-  return { base, allowUnapproved, prNumber, mergeStrategy, rest };
+  return { base, allowUnapproved, admin, prNumber, mergeStrategy, rest };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -673,7 +691,7 @@ if (isMain) {
     logError("Pass a type: feature | bugfix | release | hotfix | support");
     process.exit(1);
   }
-  const { base, allowUnapproved, prNumber, mergeStrategy } = parseBaseArgs(args.slice(1));
+  const { base, allowUnapproved, admin, prNumber, mergeStrategy } = parseBaseArgs(args.slice(1));
   if (args.includes("--base") && !base) {
     logError("Pass --base <branch>.");
     process.exit(1);
@@ -689,6 +707,7 @@ if (isMain) {
   const result = await finishAfterMerge(type, {
     ...(base ? { base } : {}),
     allowUnapproved,
+    admin,
     prNumber,
     ...(mergeStrategy ? { mergeStrategy } : {}),
   });
