@@ -34,7 +34,7 @@ import { finishAfterMerge, parseBaseArgs } from "../utils/finish-merged.mjs";
 /**
  * Verifies remote merge gates and cleans up the hotfix branch.
  *
- * @param {{ base?: string, allowUnapproved?: boolean, prNumber?: string }} [options] - Overrides.
+ * @param {{ base?: string, allowUnapproved?: boolean, admin?: boolean, prNumber?: string }} [options] - Overrides.
  * @returns {Promise<{ ok: boolean }>} Outcome.
  *
  * @example
@@ -44,6 +44,7 @@ export async function finishHotfix(options = {}) {
   return finishAfterMerge("hotfix", {
     base: options.base || "main",
     allowUnapproved: options.allowUnapproved,
+    admin: options.admin,
     prNumber: options.prNumber,
     mergeStrategy: options.mergeStrategy,
   });
@@ -53,7 +54,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   boxBanner("🚑 hotfix finish");
   const args = forwardedArgs();
-  const { base, allowUnapproved, prNumber, mergeStrategy } = parseBaseArgs(args);
+  const { base, allowUnapproved, admin, prNumber, mergeStrategy } = parseBaseArgs(args);
   if (args.includes("--base") && !base) {
     logError("Pass --base <branch>.");
     process.exit(1);
@@ -69,6 +70,7 @@ if (isMain) {
   const result = await finishHotfix({
     ...(base ? { base } : {}),
     allowUnapproved,
+    admin,
     prNumber,
     ...(mergeStrategy ? { mergeStrategy } : {}),
   });
