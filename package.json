@@ -101,6 +101,8 @@
     "gh:label:sync": "node .devenv/tools/gh/label/sync.mjs",
     "gh:pr:dependabot": "node .devenv/tools/gh/pr/dependabot.mjs",
     "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
+    "gh:run:logs": "node .devenv/tools/gh/run/logs.mjs",
+    "gh:run:rerun": "node .devenv/tools/gh/run/rerun.mjs",
     "gf:feature:start": "node .devenv/tools/git-flow/feature/start.mjs",
     "gf:feature:publish": "node .devenv/tools/git-flow/feature/publish.mjs",
     "gf:feature:finish": "node .devenv/tools/git-flow/feature/finish.mjs",
