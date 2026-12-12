@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4
+
+### Patch Changes
+
+- f3f1a63: Add npm run gh:run:logs and gh:run:rerun to read a failed workflow run and re-run it on the same commit
+- aee11de: Refresh every dependency to its newest version inside its major, so repos created from this template start without a batch of Dependabot pull requests, and add the npm:deps:outdated, npm:deps:update and npm:deps:remove scripts. `gf:release:start` now runs `npm:deps:outdated -- --strict` and refuses a release while Dependabot would still open pull requests, so `main` never carries that debt into a new repo (`--allow-outdated` skips it).
+- 3152238: Add the shared workflow scripts git:upstream:set, git:switch, git:sync:base, git:tag:verify, gh:pr:checks, gh:pr:assign, gh:comment:create, gh:issue:create, gh:milestone:ensure, gh:run:watch, gh:release:status and npm:deps:add, and open non-interactive PRs with the linked issue's title and assignees
+
 ## 1.0.3
 
 ### Patch Changes
