@@ -3,13 +3,16 @@
 /** ==============================================================
  * 🚀 Release branch start
  * ---------------------------------------------------------------
- * From a clean, synced `develop`: resolve a GitHub issue (picker,
- * create, or `--issue <n>`), record `.git/CURRENT_ISSUE`, then
- * `git flow release start <x.y.z>`.
+ * From a clean, synced `develop`: refuse dependencies Dependabot
+ * would open pull requests for (`npm:deps:outdated -- --strict`),
+ * resolve a GitHub issue (picker, create, or `--issue <n>`), record
+ * `.git/CURRENT_ISSUE`, then `git flow release start <x.y.z>`.
+ * `--allow-outdated` skips the dependency gate.
  *
  * HOW TO RUN:
  *   npm run gf:release:start -- 1.2.0
  *   npm run gf:release:start -- --issue 42 1.2.0
+ *   npm run gf:release:start -- --allow-outdated 1.2.0
  *   node .devenv/tools/git-flow/release/start.mjs 1.2.0
  *
  * ---------------------------------------------------------------
@@ -27,9 +30,17 @@
  * //   npm run gf:release:start -- 1.2.0
  */
 
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { boxBanner, boxDone, forwardedArgs, logError, logInfo } from "../../../lib/tool-lib.mjs";
+import {
+  boxBanner,
+  boxDone,
+  forwardedArgs,
+  logError,
+  logInfo,
+  repoRoot,
+} from "../../../lib/tool-lib.mjs";
 import { runGitFlow } from "../utils/command.mjs";
 import { assertVersionAboveFloor } from "../utils/assertVersionAboveFloor.mjs";
 import {
@@ -40,9 +51,31 @@ import {
 } from "../utils/start-gates.mjs";
 
 /**
- * Issue gate + `git flow release start …`.
+ * Runs `npm:deps:outdated -- --strict`. A release merges into `main`, and a
+ * repo created from this template copies `main`, so stale dependencies there
+ * become Dependabot pull requests in every new repo.
  *
- * @param {string[]} [args] - `<x.y.z>` plus optional `--issue <n>`.
+ * @returns {{ ok: boolean }} Outcome.
+ */
+function requireFreshDependencies() {
+  const script = path.join(repoRoot, ".devenv", "tools", "npm", "deps", "outdated.mjs");
+  const result = spawnSync(process.execPath, [script, "--strict"], {
+    cwd: repoRoot,
+    stdio: "inherit",
+  });
+  if (result.status !== 0) {
+    logError(
+      "Dependencies are behind. Run npm run npm:deps:update on a feature branch first, or pass --allow-outdated.",
+    );
+    return { ok: false };
+  }
+  return { ok: true };
+}
+
+/**
+ * Dependency gate + issue gate + `git flow release start …`.
+ *
+ * @param {string[]} [args] - `<x.y.z>` plus optional `--issue <n>` and `--allow-outdated`.
  * @returns {Promise<{ ok: boolean }>} Outcome.
  *
  * @example
@@ -53,7 +86,14 @@ export async function startRelease(args = []) {
     return { ok: false };
   }
 
-  const { issueFlag, rest } = parseIssueFlagArgs(args);
+  const allowOutdated = args.includes("--allow-outdated");
+  if (allowOutdated) {
+    logInfo("--allow-outdated: skipping the dependency gate");
+  } else if (!requireFreshDependencies().ok) {
+    return { ok: false };
+  }
+
+  const { issueFlag, rest } = parseIssueFlagArgs(args.filter((a) => a !== "--allow-outdated"));
   if (rest.length === 0) {
     logError("Pass <x.y.z>.");
     return { ok: false };
