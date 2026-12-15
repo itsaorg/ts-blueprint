@@ -22,6 +22,9 @@
   "sideEffects": false,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "ts-blueprint": "dist/cli/main.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/itsaorg/ts-blueprint.git"
@@ -92,6 +95,7 @@
     "prepublishOnly": "npm run tsc:build",
     "setup": "node .devenv/setup.mjs",
     "git:setup": "node .devenv/tools/git/setup.mjs",
+    "git:commit": "node .devenv/tools/git/commit.mjs",
     "git:tag:version": "node .devenv/tools/git/tag-version.mjs",
     "git:pull": "node .devenv/tools/git/pull.mjs",
     "git:switch": "node .devenv/tools/git/switch.mjs",
