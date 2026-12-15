@@ -164,6 +164,11 @@ describe("git-flow edit-draft helpers", () => {
     ).toBe(true);
   });
 
+  it("reads an emoji Summary heading from the uniform template", () => {
+    expect(summaryIsFilled("## 📝 Summary\n\nShip the forms.\n\n## 🔗 Linked issues\n")).toBe(true);
+    expect(summaryIsFilled("## 📝 Summary\n\n<!-- Why -->\n\n## 🔗 Linked issues\n")).toBe(false);
+  });
+
   it("injects Closes #N into the template line", () => {
     expect(injectClosesIssue("Closes #\n", "42")).toBe("Closes #42\n");
     expect(injectClosesIssue("Closes #\n", null)).toBe("Closes #\n");
