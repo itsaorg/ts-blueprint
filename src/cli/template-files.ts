@@ -25,6 +25,7 @@ const SKIPPED_ROOTS: ReadonlySet<string> = new Set([
   "dist",
   "coverage",
   "docs",
+  "cli",
 ]);
 
 /** Exact paths (relative, `/`-separated) that never go into a new project. */

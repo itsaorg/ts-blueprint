@@ -54,6 +54,8 @@ flowchart LR
 - **What it copies.** The template at the CLI's own version tag (`--ref` picks another), without the template's history, changesets, docs site or the CLI itself.
 - **Help.** `npx @itsaorg/ts-blueprint --help` lists every option.
 
+The other `@itsaorg` templates ship the same CLI. `npm run tsc:build && npm run cli:export -- ../<template>` copies the compiled `dist/cli` into that template's `cli/` folder, and the CLI reads that template's own `package.json` when it runs.
+
 It needs Node.js 26 and Git. Afterwards, review `.github/CODEOWNERS`, `FUNDING.yml` and `CITATION.cff` from the rename checklist below.
 
 ## 🏗️ Use this template

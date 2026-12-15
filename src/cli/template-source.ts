@@ -15,9 +15,10 @@
  * ============================================================== */
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { TemplateSource } from "./types/template-source.js";
 
 /**
@@ -67,13 +68,26 @@ export function readTemplateSource(text: string): TemplateSource {
 }
 
 /**
- * Reads this package's own template identity.
+ * Reads this package's own template identity from the nearest
+ * `package.json` above the CLI file. That works both from `dist/cli/`
+ * (ts-blueprint) and from a vendored `cli/` folder (other templates).
  *
  * @returns Name, version and clone URL of the installed template package.
+ * @throws {Error} When no `package.json` is found.
  */
 export function readOwnTemplateSource(): TemplateSource {
-  const packageJson = new URL("../../package.json", import.meta.url);
-  return readTemplateSource(readFileSync(packageJson, "utf8"));
+  let dir = path.dirname(fileURLToPath(import.meta.url));
+  for (;;) {
+    const candidate = path.join(dir, "package.json");
+    if (existsSync(candidate)) {
+      return readTemplateSource(readFileSync(candidate, "utf8"));
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      throw new Error("Could not find the template's package.json.");
+    }
+    dir = parent;
+  }
 }
 
 /**

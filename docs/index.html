@@ -63,6 +63,7 @@
 <li><strong>What it copies.</strong> The template at the CLI's own version tag (<code>--ref</code> picks another), without the template's history, changesets, docs site or the CLI itself.</li>
 <li><strong>Help.</strong> <code>npx @itsaorg/ts-blueprint --help</code> lists every option.</li>
 </ul>
+<p>The other <code>@itsaorg</code> templates ship the same CLI. <code>npm run tsc:build &amp;&amp; npm run cli:export -- ../&lt;template&gt;</code> copies the compiled <code>dist/cli</code> into that template's <code>cli/</code> folder, and the CLI reads that template's own <code>package.json</code> when it runs.</p>
 <p>It needs Node.js 26 and Git. Afterwards, review <code>.github/CODEOWNERS</code>, <code>FUNDING.yml</code> and <code>CITATION.cff</code> from the rename checklist below.</p>
 <h2 id="🏗️-use-this-template" class="tsd-anchor-link">🏗️ Use this template<a href="#🏗️-use-this-template" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ol>

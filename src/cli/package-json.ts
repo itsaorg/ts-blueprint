@@ -73,6 +73,10 @@ export function applyIdentity(text: string, identity: ProjectIdentity, isNew: bo
     }
     next[key] = value;
   }
+  const files = next["files"];
+  if (Array.isArray(files)) {
+    next["files"] = files.filter((entry) => entry !== "cli/");
+  }
   next["name"] = identity.name;
   next["description"] = identity.description;
   if (isNew) {

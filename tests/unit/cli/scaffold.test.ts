@@ -27,7 +27,11 @@ import {
 import { applyIdentity, applyLockIdentity } from "../../../src/cli/package-json.js";
 import { scaffold } from "../../../src/cli/scaffold.js";
 import { isTemplateFile, listTemplateFiles } from "../../../src/cli/template-files.js";
-import { readTemplateSource, toCloneUrl } from "../../../src/cli/template-source.js";
+import {
+  readOwnTemplateSource,
+  readTemplateSource,
+  toCloneUrl,
+} from "../../../src/cli/template-source.js";
 import type { ProjectIdentity } from "../../../src/cli/types/project-identity.js";
 
 const identity: ProjectIdentity = {
@@ -99,6 +103,7 @@ describe("template files", () => {
     ]);
     expect(isTemplateFile(".changeset/README.md")).toBe(true);
     expect(isTemplateFile("node_modules/x/index.js")).toBe(false);
+    expect(isTemplateFile("cli/main.js")).toBe(false);
   });
 });
 
@@ -223,6 +228,13 @@ describe("identity rewrite", () => {
     });
   });
 
+  it("drops the vendored cli/ folder from files", () => {
+    const pkg = JSON.parse(
+      applyIdentity('{"name":"x","files":["dist/","cli/","README.md"]}', identity, true),
+    ) as { files: string[] };
+    expect(pkg.files).toEqual(["dist/", "README.md"]);
+  });
+
   it("refuses a package.json that is not an object", () => {
     expect(() => applyIdentity("[]", identity, true)).toThrow(/JSON object/);
   });
@@ -310,5 +322,6 @@ describe("template source", () => {
       "@itsaorg/ts-blueprint",
     );
     expect(() => readTemplateSource("{}")).toThrow(/name, version/);
+    expect(readOwnTemplateSource().name).toBe("@itsaorg/ts-blueprint");
   });
 });
