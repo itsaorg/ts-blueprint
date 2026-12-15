@@ -13,6 +13,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -104,6 +105,18 @@ describe("template files", () => {
     expect(isTemplateFile(".changeset/README.md")).toBe(true);
     expect(isTemplateFile("node_modules/x/index.js")).toBe(false);
     expect(isTemplateFile("cli/main.js")).toBe(false);
+  });
+
+  it("copies only what git tracks or would track in a checkout", () => {
+    const repo = path.join(root, "checkout");
+    put(repo, ".gitignore", "out/\n*.tsbuildinfo\n");
+    put(repo, "package.json", "{}\n");
+    put(repo, "src/index.ts", "export {};\n");
+    put(repo, "out/index.html", "<html></html>\n");
+    put(repo, "tsconfig.tsbuildinfo", "{}\n");
+    execFileSync("git", ["init", "-q", repo]);
+    execFileSync("git", ["-C", repo, "add", "package.json"]);
+    expect(listTemplateFiles(repo)).toEqual([".gitignore", "package.json", "src/index.ts"]);
   });
 });
 
