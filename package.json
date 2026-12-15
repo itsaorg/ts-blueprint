@@ -22,6 +22,9 @@
   "sideEffects": false,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "ts-blueprint": "dist/cli/main.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/itsaorg/ts-blueprint.git"
@@ -68,6 +71,7 @@
     "vitest:coverage": "node .devenv/deps/vitest/coverage.mjs",
     "vitest:verbose": "node .devenv/deps/vitest/verbose.mjs",
     "check": "node .devenv/deps/check/run.mjs",
+    "cli:export": "node .devenv/tools/cli/export.mjs",
     "commitlint": "node .devenv/deps/commitlint/lint.mjs",
     "lint-staged": "node .devenv/deps/lint-staged/run.mjs",
     "clean:dist": "node .devenv/utils/clean.mjs --path dist --recursive",

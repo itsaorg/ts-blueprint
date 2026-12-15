@@ -20,6 +20,7 @@
 <ul>
 <li><a href="#%EF%B8%8F-table-of-contents">🗂️ Table Of Contents</a></li>
 <li><a href="#-requirements">📋 Requirements</a></li>
+<li><a href="#-quick-start-with-the-init-cli">🚀 Quick start with the init CLI</a></li>
 <li><a href="#%EF%B8%8F-use-this-template">🏗️ Use this template</a></li>
 <li><a href="#%EF%B8%8F-rename-checklist">✏️ Rename checklist</a></li>
 <li><a href="#%EF%B8%8F-operator--github-settings">⚙️ Operator / GitHub settings</a></li>
@@ -42,6 +43,28 @@
 <li>Git Flow AVH, if you start topic branches with <code>git flow</code> or the <code>.devenv/tools/git-flow/*</code> helpers</li>
 </ul>
 <p>On Windows, use Git Bash. Install Node from <a href="https://nodejs.org/">nodejs.org</a>, nvm-windows, or fnm. Install Git Flow AVH from the <a href="https://github.com/petervanderdoes/gitflow-avh/wiki/Installation">AVH wiki</a>, then verify with <code>git flow version</code>. Prepare soft-skips init when AVH is missing; start/publish/finish helpers print the same install guide and exit.</p>
+<h2 id="🚀-quick-start-with-the-init-cli" class="tsd-anchor-link">🚀 Quick start with the init CLI<a href="#🚀-quick-start-with-the-init-cli" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The fastest way to start a new project from this template is the init CLI. It asks a few questions, each with a default you can accept by pressing Enter:</p>
+<pre><code class="bash"><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-2">@itsaorg/ts-blueprint</span><span class="hl-1"> </span><span class="hl-2">init</span><span class="hl-1"> </span><span class="hl-2">my-lib</span>
+</code><button type="button">Copy</button></pre>
+
+<pre><code class="mermaid">flowchart LR
+    Q["❓ Questions<br/>folder, name, author, repo"] --> F["⬇️ Template at v&lt;version&gt;"]
+    F --> S["🏗️ Copy files<br/>skip matches, keep your edits"]
+    S --> P["📦 package.json<br/>gets your identity"]
+    P --> G["🌱 git init<br/>main + develop"]
+    G --> I["📥 npm run setup"]
+</code><button type="button">Copy</button></pre>
+
+<ul>
+<li><strong>Safe to run again.</strong> Files that already match are skipped, and files you changed are kept. <code>--force</code> replaces them. <code>--dry-run</code> shows the plan and writes nothing.</li>
+<li><strong>No questions.</strong> <code>--yes</code> takes every default. You can also pass the answers: <code>--name</code>, <code>--description</code>, <code>--author</code> and <code>--repo owner/name</code>.</li>
+<li><strong>Leave steps out.</strong> <code>--no-git</code> skips the git repo, and <code>--no-install</code> skips <code>npm run setup</code>.</li>
+<li><strong>What it copies.</strong> The template at the CLI's own version tag (<code>--ref</code> picks another), without the template's history, changesets, docs site or the CLI itself.</li>
+<li><strong>Help.</strong> <code>npx @itsaorg/ts-blueprint --help</code> lists every option.</li>
+</ul>
+<p>The other <code>@itsaorg</code> templates ship the same CLI. <code>npm run tsc:build &amp;&amp; npm run cli:export -- ../&lt;template&gt;</code> copies the compiled <code>dist/cli</code> into that template's <code>cli/</code> folder, and the CLI reads that template's own <code>package.json</code> when it runs.</p>
+<p>It needs Node.js 26 and Git. Afterwards, review <code>.github/CODEOWNERS</code>, <code>FUNDING.yml</code> and <code>CITATION.cff</code> from the rename checklist below.</p>
 <h2 id="🏗️-use-this-template" class="tsd-anchor-link">🏗️ Use this template<a href="#🏗️-use-this-template" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ol>
 <li>Open <a href="https://github.com/itsaorg/ts-blueprint">itsaorg/ts-blueprint</a> on GitHub.</li>
@@ -243,6 +266,7 @@ tests/              Consumer, unit, and devenv helper tests
 <ul>
 <li><a href="#🗂️-table-of-contents"><span>🗂️ <wbr/>Table <wbr/>Of <wbr/>Contents</span></a></li>
 <li><a href="#📋-requirements"><span>📋 <wbr/>Requirements</span></a></li>
+<li><a href="#🚀-quick-start-with-the-init-cli"><span>🚀 <wbr/>Quick start with the init <wbr/>CLI</span></a></li>
 <li><a href="#🏗️-use-this-template"><span>🏗️ <wbr/>Use this template</span></a></li>
 <li><a href="#✏️-rename-checklist"><span>✏️ <wbr/>Rename checklist</span></a></li>
 <li><a href="#⚙️-operator-github-settings"><span>⚙️ <wbr/>Operator / <wbr/>Git<wbr/>Hub settings</span></a></li>
