@@ -4,7 +4,8 @@
  * Puts the new project's identity into `package.json` and
  * `package-lock.json`: name, description, version 0.0.0, author
  * and the GitHub links. It drops the template's own `bin` and
- * funding. Applying it twice gives the same text, which keeps the
+ * funding. A template whose package.json has `"blueprint": { "private": true }`
+ * (a service template) gives a private project with no publishConfig. Applying it twice gives the same text, which keeps the
  * init CLI idempotent.
  *
  * HOW TO RUN:
@@ -67,11 +68,23 @@ export function applyIdentity(text: string, identity: ProjectIdentity, isNew: bo
   const json = parseObject(text, "package.json");
   const { owner, name } = splitRepo(identity.repo);
   const next: JsonObject = {};
+  const marker = json["blueprint"];
+  const makePrivate =
+    marker !== null &&
+    typeof marker === "object" &&
+    !Array.isArray(marker) &&
+    (marker as JsonObject)["private"] === true;
   for (const [key, value] of Object.entries(json)) {
-    if (key === "bin" || key === "funding") {
+    if (key === "bin" || key === "funding" || key === "blueprint") {
+      continue;
+    }
+    if (makePrivate && key === "publishConfig") {
       continue;
     }
     next[key] = value;
+  }
+  if (makePrivate) {
+    next["private"] = true;
   }
   const files = next["files"];
   if (Array.isArray(files)) {

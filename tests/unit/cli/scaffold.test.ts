@@ -235,6 +235,17 @@ describe("identity rewrite", () => {
     expect(pkg.files).toEqual(["dist/", "README.md"]);
   });
 
+  it("makes a project private when the template says so", () => {
+    const text = '{"name":"x","publishConfig":{"access":"public"},"blueprint":{"private":true}}';
+    const pkg = JSON.parse(applyIdentity(text, identity, true)) as Record<string, unknown>;
+    expect(pkg["private"]).toBe(true);
+    expect(pkg["publishConfig"]).toBeUndefined();
+    expect(pkg["blueprint"]).toBeUndefined();
+    expect(applyIdentity(applyIdentity(text, identity, true), identity, false)).toBe(
+      applyIdentity(text, identity, true),
+    );
+  });
+
   it("refuses a package.json that is not an object", () => {
     expect(() => applyIdentity("[]", identity, true)).toThrow(/JSON object/);
   });
