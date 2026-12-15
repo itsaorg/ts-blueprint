@@ -114,6 +114,7 @@
     "gh:label:sync": "node .devenv/tools/gh/label/sync.mjs",
     "gh:pr:dependabot": "node .devenv/tools/gh/pr/dependabot.mjs",
     "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
+    "gh:pr:review:merge": "node .devenv/tools/gh/pr/review-merge.mjs",
     "gh:run:logs": "node .devenv/tools/gh/run/logs.mjs",
     "gh:run:rerun": "node .devenv/tools/gh/run/rerun.mjs",
     "gh:comment:create": "node .devenv/tools/gh/comment/create.mjs",

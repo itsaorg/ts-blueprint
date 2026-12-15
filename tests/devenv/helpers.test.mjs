@@ -60,6 +60,43 @@ import { isVersionBranch } from "../../.devenv/deps/changeset/version.mjs";
 import { parseTagArgs } from "../../.devenv/tools/git/tag-version.mjs";
 import { assertPackSmokePaths } from "../../.devenv/tools/npm/pack/smoke.mjs";
 
+import {
+  finishArgs,
+  finishKindFor,
+  parseArgs as parseReviewMergeArgs,
+} from "../../.devenv/tools/gh/pr/review-merge.mjs";
+
+describe("gh:pr:review:merge helpers", () => {
+  it("parses the number, body file and flags", () => {
+    expect(parseReviewMergeArgs(["93", "--body-file", ".git/review.md", "--admin"])).toEqual({
+      number: 93,
+      bodyFile: ".git/review.md",
+      admin: true,
+      merge: true,
+      dryRun: false,
+    });
+    expect(
+      parseReviewMergeArgs(["7", "--body-file", "r.md", "--no-merge", "--dry-run"]).merge,
+    ).toBe(false);
+    expect(() => parseReviewMergeArgs(["--body-file", "r.md"])).toThrow(/Usage/);
+    expect(() => parseReviewMergeArgs(["7"])).toThrow(/Usage/);
+  });
+
+  it("picks the finish script from the head branch", () => {
+    expect(finishKindFor("feature/94-gh-pr-review-merge")).toBe("feature");
+    expect(finishKindFor("hotfix/1.0.5")).toBe("hotfix");
+    expect(finishKindFor("release/1.1.0")).toBe(null);
+    expect(finishArgs(93, true)).toEqual([
+      "--allow-unapproved",
+      "--admin",
+      "--pr",
+      "93",
+      "--merge",
+    ]);
+    expect(finishArgs(93, false)).toEqual(["--allow-unapproved", "--pr", "93", "--merge"]);
+  });
+});
+
 describe("label sync helpers", () => {
   it("normalizes label colors", () => {
     expect(normalizeLabelColor("#D73A4A")).toBe("d73a4a");
