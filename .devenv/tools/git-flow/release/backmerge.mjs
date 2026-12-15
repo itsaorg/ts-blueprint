@@ -96,11 +96,11 @@ try {
     logInfo(`reusing open PR #${number}`);
   } else {
     const body = [
-      "## Summary",
+      "## 📝 Summary",
       "",
       `I merge \`main\` back into \`develop\` after the v${version} release, so develop carries the version, the CHANGELOG entry, and the tag history.`,
       "",
-      "## Test plan",
+      "## ✅ Test plan",
       "",
       "- [ ] `npm run check` on this PR",
     ].join("\n");

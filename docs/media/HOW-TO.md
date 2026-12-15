@@ -105,10 +105,13 @@ Blank issues are off. Use the GitHub chooser:
 
 | Situation                                   | Template                                                         |
 | ------------------------------------------- | ---------------------------------------------------------------- |
-| Defect in published or in-progress behavior | Bug report                                                       |
-| New or changed public contract              | Feature request                                                  |
-| Tooling, docs, or maintenance               | Chore / docs                                                     |
+| Defect in published or in-progress behavior | 🐞 Bug report (`🐞 BUG: <summary>`)                              |
+| New or changed public contract              | ✨ Feature request (`✨ FR: <summary>`)                          |
+| Tooling, docs, or maintenance               | 🧹 Chore or docs (`🧹 CHORE: <summary>`, `📘 DOCS: <summary>`)   |
+| Hardening that is safe to discuss openly    | 🛡️ Security hardening (`🛡️ SEC: <summary>`)                      |
 | Vulnerability or conduct                    | Do **not** use public issues — follow [SECURITY.md](SECURITY.md) |
+
+Every form and the pull request template share one layout: a unique emoji on every heading, a table of contents, and a Mermaid diagram of the path from issue to merge. On submit, GitHub turns each field label into a heading of the issue body.
 
 The template applies the type label. Maintainers set Status, Priority, and Git Flow labels.
 
