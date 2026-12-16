@@ -17,6 +17,7 @@
   - [🏷️ Labels](#️-labels)
   - [🔀 Open a pull request](#-open-a-pull-request)
   - [✅ Required check](#-required-check)
+  - [🧩 Maintaining the blueprint](#-maintaining-the-blueprint)
   - [📘 How-to FAQ](#-how-to-faq)
 
 Follow the steps in order the first time. Later changes can start at [Start a branch](#-start-a-branch). Step-by-step tutorials live in [HOW-TO.md](HOW-TO.md).
@@ -315,6 +316,17 @@ That command typechecks, checks formatting, lints, checks layout, runs tests, th
 ```bash
 npm run vitest:coverage
 ```
+
+## 🧩 Maintaining the blueprint
+
+The init CLI lives in `src/cli/`. The other `@itsaorg` blueprints ship the same CLI: after a change, I copy the compiled CLI into each of them with `npm run tsc:build && npm run cli:export -- ../<blueprint>`. At run time the CLI reads the `package.json` of the blueprint it ships in.
+
+Open items I track for the blueprint:
+
+- Extra support links in SUPPORT (Discord or a forum) once they exist
+- An optional Changesets GitHub Action that keeps the version-branch rules
+- A Node matrix in CI if `engines.node` ever allows more than one major
+- Removing the `minimatch` override and the TypeDoc patch once upstream supports minimatch >=11.0.1
 
 ## 📘 How-to FAQ
 
