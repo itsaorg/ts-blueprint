@@ -12,6 +12,8 @@
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
+import type { BlueprintOption } from "./blueprint-option.js";
+
 /**
  * The template the CLI ships with.
  *
@@ -21,6 +23,7 @@
  *   name: "@itsaorg/ts-blueprint",
  *   version: "1.1.0",
  *   cloneUrl: "https://github.com/itsaorg/ts-blueprint.git",
+ *   options: [],
  * };
  * ```
  */
@@ -31,4 +34,6 @@ export interface TemplateSource {
   readonly version: string;
   /** HTTPS clone URL of the template repository. */
   readonly cloneUrl: string;
+  /** The template's own init questions, from `blueprint.options`. */
+  readonly options: readonly BlueprintOption[];
 }

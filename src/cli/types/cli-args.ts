@@ -47,4 +47,6 @@ export interface CliArgs {
   readonly git: boolean;
   /** Run `npm run setup` at the end. */
   readonly install: boolean;
+  /** Answers to the template's own options, by option name. */
+  readonly choices: Readonly<Record<string, string | undefined>>;
 }

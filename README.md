@@ -1,185 +1,165 @@
 # @itsaorg/ts-blueprint
 
 [![CI](https://github.com/itsaorg/ts-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/itsaorg/ts-blueprint/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@itsaorg/ts-blueprint.svg)](https://www.npmjs.com/package/@itsaorg/ts-blueprint)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-26-brightgreen.svg)](https://nodejs.org/)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-0A66C2.svg)](https://itsaorg.github.io/ts-blueprint/)
 
-GitHub template for Itsa TypeScript libraries. Clone from this repository, rename the package identity, then start product code under `src/`.
+A TypeScript library template with everything a new package needs on day one: strict TypeScript on Node.js 26, ESLint, Prettier, Vitest, TypeDoc, Husky hooks, Changesets, Git Flow scripts, CI, and an npm release workflow with provenance. One command scaffolds a new project from it.
 
 ## 🗂️ Table Of Contents
 
 - [@itsaorg/ts-blueprint](#itsaorgts-blueprint)
   - [🗂️ Table Of Contents](#️-table-of-contents)
   - [📋 Requirements](#-requirements)
-  - [🚀 Quick start with the init CLI](#-quick-start-with-the-init-cli)
-  - [🏗️ Use this template](#️-use-this-template)
-  - [✏️ Rename checklist](#️-rename-checklist)
-  - [⚙️ Operator / GitHub settings](#️-operator--github-settings)
-  - [✅ Readiness](#-readiness)
-    - [P2 backlog (later)](#p2-backlog-later)
-  - [🗺️ Layout](#️-layout)
-  - [⌨️ Key scripts](#️-key-scripts)
-  - [🔗 Links](#-links)
+  - [🚀 Quick start](#-quick-start)
+  - [🧰 Init CLI options](#-init-cli-options)
+  - [🏗️ Or use it as a GitHub template](#️-or-use-it-as-a-github-template)
+  - [📦 What you get](#-what-you-get)
+  - [⌨️ Everyday commands](#️-everyday-commands)
+  - [🚢 Publishing your package](#-publishing-your-package)
+  - [⚙️ GitHub settings for your new repo](#️-github-settings-for-your-new-repo)
+  - [🙋 Help](#-help)
+  - [🤝 Contributing](#-contributing)
+  - [📄 License](#-license)
 
 ## 📋 Requirements
 
-- Node.js 26 (see `.nvmrc`; CI and `engines.node` are this major only)
-- npm (ships with Node)
+- Node.js 26 (`.nvmrc` pins the major)
+- npm, which ships with Node.js
 - Git
-- Git Flow AVH, if you start topic branches with `git flow` or the `.devenv/tools/git-flow/*` helpers
+- Git Flow AVH, if you want the branch scripts (`npm run gf:*`). Install it from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation) and check it with `git flow version`.
 
-On Windows, use Git Bash. Install Node from [nodejs.org](https://nodejs.org/), nvm-windows, or fnm. Install Git Flow AVH from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation), then verify with `git flow version`. Prepare soft-skips init when AVH is missing; start/publish/finish helpers print the same install guide and exit.
+On Windows, use Git Bash.
 
-## 🚀 Quick start with the init CLI
-
-The fastest way to start a new project from this template is the init CLI. It asks a few questions, each with a default you can accept by pressing Enter:
+## 🚀 Quick start
 
 ```bash
 npx @itsaorg/ts-blueprint init my-lib
 ```
 
+The CLI asks for the folder, the npm package name, a description, the author and the GitHub `owner/repo`. Press Enter to accept each default. Then it:
+
 ```mermaid
 flowchart LR
-    Q["❓ Questions<br/>folder, name, author, repo"] --> F["⬇️ Template at v&lt;version&gt;"]
-    F --> S["🏗️ Copy files<br/>skip matches, keep your edits"]
-    S --> P["📦 package.json<br/>gets your identity"]
-    P --> G["🌱 git init<br/>main + develop"]
+    Q["❓ Questions"] --> F["⬇️ Template at its version tag"]
+    F --> S["🏗️ Copy the files"]
+    S --> P["📦 package.json gets your identity"]
+    P --> G["🌱 git repo with main + develop"]
     G --> I["📥 npm run setup"]
 ```
 
-- **Safe to run again.** Files that already match are skipped, and files you changed are kept. `--force` replaces them. `--dry-run` shows the plan and writes nothing.
-- **No questions.** `--yes` takes every default. You can also pass the answers: `--name`, `--description`, `--author` and `--repo owner/name`.
-- **Leave steps out.** `--no-git` skips the git repo, and `--no-install` skips `npm run setup`.
-- **What it copies.** The template at the CLI's own version tag (`--ref` picks another), without the template's history, changesets, docs site or the CLI itself.
-- **Help.** `npx @itsaorg/ts-blueprint --help` lists every option.
-
-The other `@itsaorg` templates ship the same CLI. `npm run tsc:build && npm run cli:export -- ../<template>` copies the compiled `dist/cli` into that template's `cli/` folder, and the CLI reads that template's own `package.json` when it runs.
-
-It needs Node.js 26 and Git. Afterwards, review `.github/CODEOWNERS`, `FUNDING.yml` and `CITATION.cff` from the rename checklist below.
-
-## 🏗️ Use this template
-
-1. Open [itsaorg/ts-blueprint](https://github.com/itsaorg/ts-blueprint) on GitHub.
-2. Click **Use this template** → **Create a new repository**.
-3. Choose owner, name, and visibility. Create the repository.
-4. On the template dialog, **include all branches** (not only the default). This repo’s CI and Git Flow expect a `develop` branch on the remote. If you already created the repo without it, push `develop` from this template before day-to-day work:
+When it finishes:
 
 ```bash
-git fetch origin
-git checkout develop
-git push -u origin develop
+cd my-lib
+npm run check
 ```
 
-5. Clone your new repository and install:
+`npm run check` runs the same gate as CI: typecheck, format, lint, layout, tests and build. Write your code under `src/` and your tests under `tests/`.
+
+## 🧰 Init CLI options
+
+| Option                                                            | What it does                                                                                          |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `-y`, `--yes`                                                     | Takes every default and asks nothing                                                                  |
+| `--name <n>`, `--description <d>`, `--author <a>`, `--repo <o/r>` | Gives the answers up front                                                                            |
+| `--dry-run`                                                       | Shows what would change and writes nothing                                                            |
+| `--force`                                                         | Replaces files that differ from the template                                                          |
+| `--no-git`                                                        | Does not create the git repo                                                                          |
+| `--no-install`                                                    | Does not run `npm run setup`                                                                          |
+| `--ref <ref>`                                                     | Copies another template tag or branch (default: the CLI's own version)                                |
+| `--<option> <choice>`                                             | Answers a question a template adds, such as `--mode server` in nextjs-blueprint (`--help` lists them) |
+| `-h`, `--help` / `-v`, `--version`                                | Shows help or the version                                                                             |
+
+It is safe to run again in the same folder: files that already match are skipped, and files you changed are kept unless you pass `--force`. The new project gets the template files only, not the template's git history, pending changesets, docs site or the CLI itself.
+
+## 🏗️ Or use it as a GitHub template
+
+1. Open [itsaorg/ts-blueprint](https://github.com/itsaorg/ts-blueprint) and click **Use this template** → **Create a new repository**.
+2. Tick **Include all branches**, so `develop` comes along.
+3. Clone your new repository and install:
 
 ```bash
-git clone <your-repo-HTTPS-URL>
-cd <your-repo-directory>
-npm clean-install
-```
-
-6. For machine probes, install, and the CI gate:
-
-```bash
+git clone <your-repo-url>
+cd <your-repo>
 npm run setup
 ```
 
-`npm clean-install` runs `prepare` (Husky, commit template, gh/npm auth when possible, label sync, git-flow init with tag prefix `v`). Prefer `npm clean-install` for a clean checkout (long form of the old `npm ci` alias). Use `npm install` only when refreshing the lockfile.
+4. Replace the blueprint identity before you publish:
 
-## ✏️ Rename checklist
+| File                   | What to change                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| `package.json`         | `name`, `description`, `keywords`, `repository.url`, `bugs`, `homepage`, `author`, `funding` |
+| `package-lock.json`    | Refresh with `npm install` after renaming `package.json`                                     |
+| `NOTICE`               | Package name and one-line description                                                        |
+| `CHANGELOG.md`         | Clear it for your first release                                                              |
+| `.github/CITATION.cff` | Title, authors, `repository-code`, `url`                                                     |
+| `.github/FUNDING.yml`  | Your sponsors handle                                                                         |
+| `.github/CODEOWNERS`   | Your owners or team                                                                          |
+| `.github/SUPPORT.md`   | Links to your repository                                                                     |
+| `configs/typedoc.json` | `"name"`                                                                                     |
 
-Replace blueprint identity with your package before you publish or open Trusted Publishing:
+The init CLI does most of this for you, so it is the shorter path.
 
-| Location                            | What to change                                                                               |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `package.json`                      | `name`, `description`, `keywords`, `repository.url`, `bugs`, `homepage`, `author`, `funding` |
-| `package-lock.json`                 | Refresh via `npm install` after renaming `package.json`                                      |
-| `NOTICE`                            | Package name and one-line description                                                        |
-| `CHANGELOG.md`                      | Clear or rewrite for your first release (Changesets owns later entries)                      |
-| `.github/CITATION.cff`              | Title, authors, `repository-code`, `url`                                                     |
-| `.github/FUNDING.yml`               | Sponsors handle                                                                              |
-| `configs/typedoc.json`              | `"name"`                                                                                     |
-| `src/**` file banners and examples  | Package import name                                                                          |
-| `tests/consumer/public-api.test.ts` | Uses `package.json` `name` automatically; no edit needed after rename                        |
-| npm Trusted Publishing              | `npm run npm:trust` after the GitHub repo and `release.yml` exist                            |
-| Labels                              | `npm run gh:label:sync` when `gh` is authenticated                                           |
-| GitHub repo settings                | See [Operator / GitHub settings](#️-operator--github-settings)                                |
-| `.github/CODEOWNERS`                | Replace default owners with your org/team                                                    |
-| `.github/SUPPORT.md`                | Point issue links at your repository                                                         |
-
-Do not change portable paths under `.devenv` or the community policy files under `.github/` unless you mean to fork the toolchain.
-
-## ⚙️ Operator / GitHub settings
-
-These cannot live only in git. After creating the repo from the template:
-
-- [ ] Mark the repository as a **Template repository** (Settings → General) if clones should offer “Use this template”
-- [ ] Enable **GitHub Pages** from the `/docs` folder on `main` (or your docs branch)
-- [ ] Protect `main` and `develop` (required checks: `ci` / `check`; dismiss stale reviews as you prefer)
-- [ ] Bind npm **Trusted Publisher** to this repo’s `.github/workflows/release.yml` (`npm run npm:trust` after rename)
-- [ ] Optionally enable **Discussions** so `.github/DISCUSSION_TEMPLATE/` forms appear
-- [ ] Set description, topics, and homepage URL to match the renamed package
-
-## ✅ Readiness
-
-**Ready to use (P0/P1 + closed P2 gaps in-repo):** clone as a GitHub template for day-to-day library work through PR → Changesets → tag → npm Trusted Publishing. Includes publish/finish gate bypasses (policy C), `git:tag:version`, `npm:pack:smoke` in CI, FUNDING/CITATION/Discussion templates, package.json polish (`author`/`funding`/`sideEffects`, no lockfile in tarball), and Changesets-only CHANGELOG ownership.
-
-Release model: `changeset:add` on topic branches → publish opens the PR → merge → finish cleans up → on `release/*` or `hotfix/*` run `changeset:version` → publish into `main` → `npm run git:tag:version -- --push` → `release.yml` publishes → PR `main` into `develop`.
-
-Chore/docs or empty support publish without a bump: `npm run gf:<type>:publish -- --allow-no-changeset` (or confirm on a TTY). Solo finish without an approving review: `npm run gf:<type>:finish -- --allow-unapproved` (or confirm on a TTY). Merged + issue-link gates stay hard.
-
-### P2 backlog (later)
-
-**Still open (upstream / org / optional):**
-
-- [ ] Extra support links in SUPPORT (Discord/forum) if the org has them
-- [ ] Optional Changesets GitHub Action that still respects version-branch rules
-- [ ] Dependabot/Renovate tuning for the eslint/typedoc stack
-- [ ] npm provenance badge after the first real publish
-- [ ] Confirm Trusted Publisher binding after `npm:trust` on a renamed package
-- [ ] Node matrix in CI if `engines.node` ever allows more than `.nvmrc` major `26`
-- [ ] Remove `minimatch` override + TypeDoc patch when upstream supports minimatch >=11.0.1 (**retained, blocked on upstream**)
-- [ ] Consumer clone dry-run checklist (rename → setup → feature → release dry-run)
-- [ ] Org-level template defaults (topics, Pages `docs/`, default branch policy)
-- [ ] Optional monorepo notes (out of scope until needed)
-
-**Closed in this pass:** FUNDING.yml, CITATION.cff, DISCUSSION_TEMPLATE, tag helper, pack smoke in CI, dual `changelog/generate.mjs` removed, devenv helper tests, gate bypasses, package.json polish, operator checklist, README numbering.
-
-## 🗺️ Layout
+## 📦 What you get
 
 ```text
-.devenv/            Script library (prepare, setup, lib, tools, deps, utils)
-.husky/             Git hooks (Husky)
-.github/            Issues, PRs, workflows, labels, CONTRIBUTING, FUNDING, CITATION
-configs/            ESLint, Prettier, Vitest, TypeDoc, tsconfig pieces
-docs/               TypeDoc GitHub Pages site (tracked)
-src/                Library source (`base/`, `types/`, package root)
-tests/              Consumer, unit, and devenv helper tests
+src/                Your library code (the package entry is dist/)
+tests/              Unit and consumer tests (Vitest)
+configs/            ESLint, Prettier, Vitest, TypeDoc and tsconfig pieces
+.devenv/            The scripts behind every npm run command
+.github/            CI and release workflows, issue forms, PR template, labels
+.husky/             Git hooks: format and lint on commit, the full gate on push
+.changeset/         Changesets for versioning
+docs/               TypeDoc site for GitHub Pages
 ```
 
-`docs/` is the TypeDoc GitHub Pages site. Regenerate with `npm run docify:typedoc` and commit when the public API changes.
+## ⌨️ Everyday commands
 
-## ⌨️ Key scripts
+| Command                      | What it does                                         |
+| ---------------------------- | ---------------------------------------------------- |
+| `npm run setup`              | Checks Git and Node.js, installs, then runs `check`  |
+| `npm run check`              | The full gate: typecheck, format, lint, tests, build |
+| `npm run vitest:run`         | Runs the tests                                       |
+| `npm run prettier:write`     | Formats the code                                     |
+| `npm run gf:feature:start`   | Starts a feature branch from an issue                |
+| `npm run changeset:add`      | Records a change for the next version                |
+| `npm run gf:feature:publish` | Opens the pull request                               |
+| `npm run gf:feature:finish`  | Merges it and cleans up                              |
+| `npm run docify:typedoc`     | Rebuilds the API docs in `docs/`                     |
 
-| Script                    | Purpose                                                             |
-| ------------------------- | ------------------------------------------------------------------- |
-| `npm run setup`           | Git/Node checks, `npm clean-install` (runs `prepare`), then `check` |
-| `npm run gh:label:sync`   | Sync `.github/labels.json` with `gh`                                |
-| `npm run gh:setup`        | Ensure `gh` auth, then sync labels                                  |
-| `npm run check`           | Typecheck, format, lint, layout, tests, build                       |
-| `npm run npm:pack:smoke`  | Dry-run pack asserts `dist/` is in the publish tarball              |
-| `npm run git:tag:version` | Create (and optionally `--push`) `v*` from `package.json` on `main` |
-| `npm run docify:typedoc`  | Regenerate the Pages site into `docs/`                              |
+Every tool runs through `npm run`, so you never need a global TypeScript, ESLint or Vitest. Your project's `.github/CONTRIBUTING.md` lists every script and the full branch and release flow.
 
-The full script table and prepare/setup order live in [CONTRIBUTING](.github/CONTRIBUTING.md). Tutorials are in [HOW-TO](.github/HOW-TO.md).
+## 🚢 Publishing your package
 
-## 🔗 Links
+1. Reserve the npm name once from your machine: `npm run npm:publish:local`. It publishes a `0.0.0` placeholder.
+2. Link npm Trusted Publishing to your repo's release workflow: `npm run npm:trust`.
+3. Release through Git Flow: `npm run gf:release:start -- <version>`, `npm run changeset:version`, `npm run gf:release:publish`, `npm run gf:release:finish`, then `npm run git:tag:version -- --push`. The `v*` tag publishes to npm with provenance and creates the GitHub Release.
+4. Mark the placeholder as deprecated: `npm run npm:deprecate:reservation`.
 
-- [Contributing](.github/CONTRIBUTING.md)
-- [How-to FAQ](.github/HOW-TO.md)
+## ⚙️ GitHub settings for your new repo
+
+These live in GitHub, not in git:
+
+- [ ] Protect `main` and `develop`, with the `ci` check required
+- [ ] Turn on GitHub Pages from `/docs` on `main`, if you want the API docs online
+- [ ] Set the description, topics and homepage
+- [ ] Turn on Discussions, if you want the discussion forms
+- [ ] Sync the labels: `npm run gh:label:sync`
+
+## 🙋 Help
+
+- [How-to guides](.github/HOW-TO.md)
 - [Support](.github/SUPPORT.md)
-- [Code of Conduct](.github/CODE_OF_CONDUCT.md)
-- [Security](.github/SECURITY.md)
-- [Citation](.github/CITATION.cff)
-- [License](LICENSE)
+- [Security policy](.github/SECURITY.md)
+- [API docs](https://itsaorg.github.io/ts-blueprint/)
+
+## 🤝 Contributing
+
+See [CONTRIBUTING](.github/CONTRIBUTING.md).
+
+## 📄 License
+
+[Apache-2.0](LICENSE). Please follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md) and cite it with [CITATION.cff](.github/CITATION.cff).

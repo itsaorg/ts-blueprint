@@ -12,6 +12,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
+import type { BlueprintOption } from "./blueprint-option.js";
 import type { ProjectIdentity } from "./project-identity.js";
 
 /**
@@ -39,4 +40,8 @@ export interface ScaffoldOptions {
   readonly force: boolean;
   /** Report the plan without writing anything. */
   readonly dryRun: boolean;
+  /** The template's init options. Empty or missing when it has none. */
+  readonly options?: readonly BlueprintOption[];
+  /** The chosen answer for each option, by name. */
+  readonly choices?: Readonly<Record<string, string>>;
 }

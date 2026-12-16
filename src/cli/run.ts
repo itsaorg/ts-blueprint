@@ -26,6 +26,7 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseCliArgs } from "./args.js";
 import { resolveIdentity, type Ask } from "./identity.js";
+import { optionHelpLines, resolveChoices } from "./options.js";
 import { scaffold } from "./scaffold.js";
 import { cloneTemplate, readOwnTemplateSource } from "./template-source.js";
 import type { FileOutcome } from "./types/file-outcome.js";
@@ -57,6 +58,7 @@ export function helpText(source: TemplateSource): string {
     "      --no-install   Do not run npm run setup",
     `      --ref <ref>    Template tag or branch (default v${source.version})`,
     "      --source <dir> Copy a local template folder instead of cloning",
+    ...optionHelpLines(source.options),
     "  -h, --help         Show this help",
     "  -v, --version      Show the version",
     "",
@@ -149,7 +151,10 @@ export async function run(argv: readonly string[]): Promise<number> {
   const source = readOwnTemplateSource();
   let args;
   try {
-    args = parseCliArgs(argv);
+    args = parseCliArgs(
+      argv,
+      source.options.map((option) => option.name),
+    );
   } catch (error) {
     console.error(`❌ ${(error as Error).message}\n`);
     console.log(helpText(source));
@@ -182,6 +187,10 @@ export async function run(argv: readonly string[]): Promise<number> {
       args.dir ?? (ask === null ? "my-ts-lib" : await ask("📁 Project folder", "my-ts-lib"));
     const targetDir = path.resolve(dir);
     const identity = await resolveIdentity(args, dir, gitUserName(), ask);
+    const choices = await resolveChoices(source.options, args.choices, ask);
+    for (const [name, choice] of Object.entries(choices)) {
+      console.log(`   🎚️  ${name}: ${choice}`);
+    }
 
     let sourceDir: string;
     if (args.source === undefined) {
@@ -200,6 +209,8 @@ export async function run(argv: readonly string[]): Promise<number> {
       identity,
       force: args.force,
       dryRun: args.dryRun,
+      options: source.options,
+      choices,
     });
     const count = (outcome: FileOutcome): number =>
       report.filter((entry) => entry.outcome === outcome).length;
