@@ -61,16 +61,17 @@ npm run check
 
 ## 🧰 Init CLI options
 
-| Option                                                            | What it does                                                           |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `-y`, `--yes`                                                     | Takes every default and asks nothing                                   |
-| `--name <n>`, `--description <d>`, `--author <a>`, `--repo <o/r>` | Gives the answers up front                                             |
-| `--dry-run`                                                       | Shows what would change and writes nothing                             |
-| `--force`                                                         | Replaces files that differ from the template                           |
-| `--no-git`                                                        | Does not create the git repo                                           |
-| `--no-install`                                                    | Does not run `npm run setup`                                           |
-| `--ref <ref>`                                                     | Copies another template tag or branch (default: the CLI's own version) |
-| `-h`, `--help` / `-v`, `--version`                                | Shows help or the version                                              |
+| Option                                                            | What it does                                                                                          |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `-y`, `--yes`                                                     | Takes every default and asks nothing                                                                  |
+| `--name <n>`, `--description <d>`, `--author <a>`, `--repo <o/r>` | Gives the answers up front                                                                            |
+| `--dry-run`                                                       | Shows what would change and writes nothing                                                            |
+| `--force`                                                         | Replaces files that differ from the template                                                          |
+| `--no-git`                                                        | Does not create the git repo                                                                          |
+| `--no-install`                                                    | Does not run `npm run setup`                                                                          |
+| `--ref <ref>`                                                     | Copies another template tag or branch (default: the CLI's own version)                                |
+| `--<option> <choice>`                                             | Answers a question a template adds, such as `--mode server` in nextjs-blueprint (`--help` lists them) |
+| `-h`, `--help` / `-v`, `--version`                                | Shows help or the version                                                                             |
 
 It is safe to run again in the same folder: files that already match are skipped, and files you changed are kept unless you pass `--force`. The new project gets the template files only, not the template's git history, pending changesets, docs site or the CLI itself.
 
