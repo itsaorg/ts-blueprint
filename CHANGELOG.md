@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- 7d374e8: The init CLI can ask a template's own questions. A template declares them in `package.json` under `blueprint.options` (name, question, choices, default, and paths each choice leaves out), and ships overlay files under `.blueprint/<option>/<choice>/`. Each option is also a `--<option> <choice>` flag, `--yes` takes the defaults, and `--help` lists them.
+- 7c2fdbd: I made `npm run npm:publish:local` always reserve the package name with `0.0.0` (or a `0.0.0-<tag>` from `--version`), whatever `package.json` says, and restore `package.json` afterwards, so the real version stays for the release workflow with provenance. `npm run npm:deprecate:reservation` now takes several versions and defaults to `0.0.0` and `0.0.0-stage`.
+
 ## 1.1.0
 
 ### Minor Changes
