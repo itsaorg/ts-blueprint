@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+### Minor Changes
+
+- dc9a86d: I added `npm run gh:pr:review:merge -- <n> --body-file <path> [--admin] [--no-merge] [--dry-run]`. It submits a review (an approval, or a comment review when GitHub refuses to let the author approve), switches to the PR's head branch, and merges it through `gf:<feature|bugfix|hotfix>:finish -- --allow-unapproved --pr <n> --merge`, with `--admin` when asked.
+- e0abf0e: I added an interactive init CLI: `npx @itsaorg/ts-blueprint init my-lib` asks for the folder, package name, description, author and GitHub repo, copies the template at its own version tag, gives `package.json` the new identity, and can create a git repo on `main` and `develop` and run `npm run setup`. It is safe to run again: matching files are skipped and changed files are kept unless `--force` is passed. `--yes` and `--dry-run` are supported.
+- 3f450a6: I gave every issue form and the pull request template one layout: a unique emoji on every heading, a table of contents and a Mermaid flow from issue to merge. Issue titles are now `✨ FR:`, `🐞 BUG:`, `🧹 CHORE:` and the new `🛡️ SEC:` form, and every form adds `📥 Needs Triage`. Branch names must be `feature/<issue>-<slug>` with a kebab-case slug of at most 50 characters, built from the title without its prefix. `npm run git:commit` is new.
+
 ## 1.0.4
 
 ### Patch Changes
