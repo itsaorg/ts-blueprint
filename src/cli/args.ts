@@ -30,7 +30,11 @@ import type { CliArgs } from "./types/cli-args.js";
  * parseCliArgs(["--version"]).command; // "version"
  * ```
  */
-export function parseCliArgs(argv: readonly string[]): CliArgs {
+export function parseCliArgs(
+  argv: readonly string[],
+  optionNames: readonly string[] = [],
+): CliArgs {
+  const extra = Object.fromEntries(optionNames.map((name) => [name, { type: "string" as const }]));
   const { values, positionals } = parseArgs({
     args: [...argv],
     allowPositionals: true,
@@ -50,6 +54,7 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
       install: { type: "boolean", default: true },
       help: { type: "boolean", short: "h", default: false },
       version: { type: "boolean", short: "v", default: false },
+      ...extra,
     },
   });
   const rest = positionals[0] === "init" ? positionals.slice(1) : positionals;
@@ -73,5 +78,11 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
     dryRun: values["dry-run"],
     git: values.git,
     install: values.install,
+    choices: Object.fromEntries(
+      optionNames.map((name) => {
+        const value = (values as Record<string, unknown>)[name];
+        return [name, typeof value === "string" ? value : undefined];
+      }),
+    ),
   };
 }

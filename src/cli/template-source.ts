@@ -19,6 +19,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBlueprintOptions } from "./options.js";
 import type { TemplateSource } from "./types/template-source.js";
 
 /**
@@ -64,7 +65,12 @@ export function readTemplateSource(text: string): TemplateSource {
   ) {
     throw new Error("The template package.json needs name, version and repository.url.");
   }
-  return { name: json.name, version: json.version, cloneUrl: toCloneUrl(repository) };
+  return {
+    name: json.name,
+    version: json.version,
+    cloneUrl: toCloneUrl(repository),
+    options: readBlueprintOptions(text),
+  };
 }
 
 /**

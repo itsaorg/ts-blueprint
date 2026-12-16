@@ -321,6 +321,25 @@ npm run vitest:coverage
 
 The init CLI lives in `src/cli/`. The other `@itsaorg` blueprints ship the same CLI: after a change, I copy the compiled CLI into each of them with `npm run tsc:build && npm run cli:export -- ../<blueprint>`. At run time the CLI reads the `package.json` of the blueprint it ships in.
 
+A template can ask its own init questions. It declares them in `package.json` under `blueprint.options`:
+
+```json
+"blueprint": {
+  "private": true,
+  "options": [
+    {
+      "name": "mode",
+      "question": "Static export or Next.js server?",
+      "choices": ["static", "server"],
+      "default": "static",
+      "remove": { "server": ["src/app/static-only/"] }
+    }
+  ]
+}
+```
+
+The CLI asks each question (or takes `--mode server`, or the default with `--yes`). Files under `.blueprint/<name>/<choice>/` replace or add to the base files for that answer, and `remove` lists paths that answer leaves out (a trailing `/` means a folder). `.blueprint/` itself is never copied.
+
 Open items I track for the blueprint:
 
 - Extra support links in SUPPORT (Discord or a forum) once they exist

@@ -21,7 +21,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyIdentity, applyLockIdentity } from "./package-json.js";
-import { listTemplateFiles } from "./template-files.js";
+import { isRemoved, overlayPrefixes } from "./options.js";
+import { listOverlayFiles, listTemplateFiles } from "./template-files.js";
 import type { FileOutcome } from "./types/file-outcome.js";
 import type { ScaffoldEntry } from "./types/scaffold-entry.js";
 import type { ScaffoldOptions } from "./types/scaffold-options.js";
@@ -108,8 +109,23 @@ function plainFile(source: string, target: string, options: ScaffoldOptions): Fi
  */
 export function scaffold(options: ScaffoldOptions): ScaffoldEntry[] {
   const entries: ScaffoldEntry[] = [];
+  const blueprintOptions = options.options ?? [];
+  const choices = options.choices ?? {};
+  const sources = new Map<string, string>();
   for (const relative of listTemplateFiles(options.sourceDir)) {
-    const source = path.join(options.sourceDir, ...relative.split("/"));
+    sources.set(relative, relative);
+  }
+  for (const prefix of overlayPrefixes(blueprintOptions, choices)) {
+    for (const relative of listOverlayFiles(options.sourceDir, prefix)) {
+      sources.set(relative, `${prefix}${relative}`);
+    }
+  }
+  const files = [...sources.keys()]
+    .filter((relative) => !isRemoved(relative, blueprintOptions, choices))
+    .sort();
+  for (const relative of files) {
+    const from = sources.get(relative) ?? relative;
+    const source = path.join(options.sourceDir, ...from.split("/"));
     const target = path.join(options.targetDir, ...relative.split("/"));
     const outcome =
       relative === "package.json" || relative === "package-lock.json"

@@ -28,6 +28,7 @@ const SKIPPED_ROOTS: ReadonlySet<string> = new Set([
   "dist",
   "coverage",
   "docs",
+  ".blueprint",
   "cli",
 ]);
 
@@ -105,6 +106,40 @@ export function listTemplateFiles(sourceDir: string): string[] {
     }
   };
   walk(sourceDir);
+  return files.sort();
+}
+
+/**
+ * Lists the files under one overlay folder, such as
+ * `.blueprint/mode/server/`, relative to that folder.
+ *
+ * @param sourceDir - The template folder.
+ * @param prefix - The overlay folder, relative and ending in `/`.
+ * @returns Relative `/`-separated paths, sorted; empty when the folder is missing.
+ *
+ * @example
+ * ```ts
+ * listOverlayFiles("/tmp/nextjs-blueprint", ".blueprint/mode/server/");
+ * // ["Dockerfile", "next.config.ts"]
+ * ```
+ */
+export function listOverlayFiles(sourceDir: string, prefix: string): string[] {
+  const root = path.join(sourceDir, ...prefix.split("/").filter((part) => part !== ""));
+  if (!existsSync(root)) {
+    return [];
+  }
+  const files: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const absolute = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(absolute);
+      } else if (entry.isFile()) {
+        files.push(path.relative(root, absolute).split(path.sep).join("/"));
+      }
+    }
+  };
+  walk(root);
   return files.sort();
 }
 
