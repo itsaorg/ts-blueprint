@@ -12,6 +12,7 @@ GitHub template for Itsa TypeScript libraries. Clone from this repository, renam
 - [@itsaorg/ts-blueprint](#itsaorgts-blueprint)
   - [🗂️ Table Of Contents](#️-table-of-contents)
   - [📋 Requirements](#-requirements)
+  - [🚀 Quick start with the init CLI](#-quick-start-with-the-init-cli)
   - [🏗️ Use this template](#️-use-this-template)
   - [✏️ Rename checklist](#️-rename-checklist)
   - [⚙️ Operator / GitHub settings](#️-operator--github-settings)
@@ -29,6 +30,33 @@ GitHub template for Itsa TypeScript libraries. Clone from this repository, renam
 - Git Flow AVH, if you start topic branches with `git flow` or the `.devenv/tools/git-flow/*` helpers
 
 On Windows, use Git Bash. Install Node from [nodejs.org](https://nodejs.org/), nvm-windows, or fnm. Install Git Flow AVH from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation), then verify with `git flow version`. Prepare soft-skips init when AVH is missing; start/publish/finish helpers print the same install guide and exit.
+
+## 🚀 Quick start with the init CLI
+
+The fastest way to start a new project from this template is the init CLI. It asks a few questions, each with a default you can accept by pressing Enter:
+
+```bash
+npx @itsaorg/ts-blueprint init my-lib
+```
+
+```mermaid
+flowchart LR
+    Q["❓ Questions<br/>folder, name, author, repo"] --> F["⬇️ Template at v&lt;version&gt;"]
+    F --> S["🏗️ Copy files<br/>skip matches, keep your edits"]
+    S --> P["📦 package.json<br/>gets your identity"]
+    P --> G["🌱 git init<br/>main + develop"]
+    G --> I["📥 npm run setup"]
+```
+
+- **Safe to run again.** Files that already match are skipped, and files you changed are kept. `--force` replaces them. `--dry-run` shows the plan and writes nothing.
+- **No questions.** `--yes` takes every default. You can also pass the answers: `--name`, `--description`, `--author` and `--repo owner/name`.
+- **Leave steps out.** `--no-git` skips the git repo, and `--no-install` skips `npm run setup`.
+- **What it copies.** The template at the CLI's own version tag (`--ref` picks another), without the template's history, changesets, docs site or the CLI itself.
+- **Help.** `npx @itsaorg/ts-blueprint --help` lists every option.
+
+The other `@itsaorg` templates ship the same CLI. `npm run tsc:build && npm run cli:export -- ../<template>` copies the compiled `dist/cli` into that template's `cli/` folder, and the CLI reads that template's own `package.json` when it runs.
+
+It needs Node.js 26 and Git. Afterwards, review `.github/CODEOWNERS`, `FUNDING.yml` and `CITATION.cff` from the rename checklist below.
 
 ## 🏗️ Use this template
 

@@ -1,7 +1,7 @@
 {
   "name": "@itsaorg/ts-blueprint",
   "description": "TypeScript library blueprint / GitHub template for Itsa repos",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
@@ -22,6 +22,9 @@
   "sideEffects": false,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "ts-blueprint": "dist/cli/main.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/itsaorg/ts-blueprint.git"
@@ -68,6 +71,7 @@
     "vitest:coverage": "node .devenv/deps/vitest/coverage.mjs",
     "vitest:verbose": "node .devenv/deps/vitest/verbose.mjs",
     "check": "node .devenv/deps/check/run.mjs",
+    "cli:export": "node .devenv/tools/cli/export.mjs",
     "commitlint": "node .devenv/deps/commitlint/lint.mjs",
     "lint-staged": "node .devenv/deps/lint-staged/run.mjs",
     "clean:dist": "node .devenv/utils/clean.mjs --path dist --recursive",
@@ -92,6 +96,7 @@
     "prepublishOnly": "npm run tsc:build",
     "setup": "node .devenv/setup.mjs",
     "git:setup": "node .devenv/tools/git/setup.mjs",
+    "git:commit": "node .devenv/tools/git/commit.mjs",
     "git:tag:version": "node .devenv/tools/git/tag-version.mjs",
     "git:pull": "node .devenv/tools/git/pull.mjs",
     "git:switch": "node .devenv/tools/git/switch.mjs",
@@ -109,6 +114,7 @@
     "gh:label:sync": "node .devenv/tools/gh/label/sync.mjs",
     "gh:pr:dependabot": "node .devenv/tools/gh/pr/dependabot.mjs",
     "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
+    "gh:pr:review:merge": "node .devenv/tools/gh/pr/review-merge.mjs",
     "gh:run:logs": "node .devenv/tools/gh/run/logs.mjs",
     "gh:run:rerun": "node .devenv/tools/gh/run/rerun.mjs",
     "gh:comment:create": "node .devenv/tools/gh/comment/create.mjs",
@@ -148,10 +154,10 @@
     "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.0.3"
   },
   "overrides": {

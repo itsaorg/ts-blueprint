@@ -105,10 +105,13 @@ Blank issues are off. Use the GitHub chooser:
 
 | Situation                                   | Template                                                         |
 | ------------------------------------------- | ---------------------------------------------------------------- |
-| Defect in published or in-progress behavior | Bug report                                                       |
-| New or changed public contract              | Feature request                                                  |
-| Tooling, docs, or maintenance               | Chore / docs                                                     |
+| Defect in published or in-progress behavior | 🐞 Bug report (`🐞 BUG: <summary>`)                              |
+| New or changed public contract              | ✨ Feature request (`✨ FR: <summary>`)                          |
+| Tooling, docs, or maintenance               | 🧹 Chore or docs (`🧹 CHORE: <summary>`, `📘 DOCS: <summary>`)   |
+| Hardening that is safe to discuss openly    | 🛡️ Security hardening (`🛡️ SEC: <summary>`)                      |
 | Vulnerability or conduct                    | Do **not** use public issues — follow [SECURITY.md](SECURITY.md) |
+
+Every form and the pull request template share one layout: a unique emoji on every heading, a table of contents, and a Mermaid diagram of the path from issue to merge. On submit, GitHub turns each field label into a heading of the issue body.
 
 The template applies the type label. Maintainers set Status, Priority, and Git Flow labels.
 
@@ -256,6 +259,8 @@ npm run gf:bugfix:finish
 Release uses **Changesets for the version bump** and a **git tag to publish**. Feature/bugfix PRs into `develop` should include a Changesets file when the published package should bump. Semver type follows API impact (not branch name): features are usually minor/major; bugfixes and chores are often patch.
 
 `gf:release:start` / `gf:hotfix:start` refuse a version that is not **strictly greater** than the floor of max(npm registry versions, local `v*` tags). Never cut a lower line as `latest` after a higher version was published.
+
+`gf:release:start` also runs `npm run npm:deps:outdated -- --strict` and refuses the release when Dependabot would open a pull request for any dependency. A release merges into `main`, and a repo created from this template copies `main`, so stale dependencies there turn into a batch of Dependabot pull requests in every new repo. A major bump that `.github/dependabot.yml` ignores does not count. Fix the lag with `npm run npm:deps:update` on a feature branch, or pass `--allow-outdated` when I mean to release anyway.
 
 Tag-triggered `npm:publish:worker` picks a dist-tag from registry state: `latest` when the local version is above the registry max; otherwise `line-v{major}` (e.g. `0.1.1` while `1.0.0` exists → `--tag line-v0`; bare `v0` is rejected by npm as a SemVer range). Override with `NPM_DIST_TAG`. After the tag push, confirm `npm view <pkg> dist-tags` and the GitHub Release (workflow still creates the Release if publish fails after `check`).
 

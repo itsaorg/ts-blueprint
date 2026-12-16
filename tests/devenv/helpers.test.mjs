@@ -60,6 +60,43 @@ import { isVersionBranch } from "../../.devenv/deps/changeset/version.mjs";
 import { parseTagArgs } from "../../.devenv/tools/git/tag-version.mjs";
 import { assertPackSmokePaths } from "../../.devenv/tools/npm/pack/smoke.mjs";
 
+import {
+  finishArgs,
+  finishKindFor,
+  parseArgs as parseReviewMergeArgs,
+} from "../../.devenv/tools/gh/pr/review-merge.mjs";
+
+describe("gh:pr:review:merge helpers", () => {
+  it("parses the number, body file and flags", () => {
+    expect(parseReviewMergeArgs(["93", "--body-file", ".git/review.md", "--admin"])).toEqual({
+      number: 93,
+      bodyFile: ".git/review.md",
+      admin: true,
+      merge: true,
+      dryRun: false,
+    });
+    expect(
+      parseReviewMergeArgs(["7", "--body-file", "r.md", "--no-merge", "--dry-run"]).merge,
+    ).toBe(false);
+    expect(() => parseReviewMergeArgs(["--body-file", "r.md"])).toThrow(/Usage/);
+    expect(() => parseReviewMergeArgs(["7"])).toThrow(/Usage/);
+  });
+
+  it("picks the finish script from the head branch", () => {
+    expect(finishKindFor("feature/94-gh-pr-review-merge")).toBe("feature");
+    expect(finishKindFor("hotfix/1.0.5")).toBe("hotfix");
+    expect(finishKindFor("release/1.1.0")).toBe(null);
+    expect(finishArgs(93, true)).toEqual([
+      "--allow-unapproved",
+      "--admin",
+      "--pr",
+      "93",
+      "--merge",
+    ]);
+    expect(finishArgs(93, false)).toEqual(["--allow-unapproved", "--pr", "93", "--merge"]);
+  });
+});
+
 describe("label sync helpers", () => {
   it("normalizes label colors", () => {
     expect(normalizeLabelColor("#D73A4A")).toBe("d73a4a");
@@ -98,9 +135,30 @@ describe("git-flow issue gate helpers", () => {
     expect(parseIssueSlug("1.2.0")).toBe(null);
   });
 
+  it("refuses slugs that are not kebab-case or longer than 50 characters", () => {
+    expect(parseIssueSlug("42-Add_Login")).toBe(null);
+    expect(parseIssueSlug("42-add--login")).toBe(null);
+    expect(parseIssueSlug("42-add-login-")).toBe(null);
+    expect(parseIssueSlug("042-add-login")).toBe(null);
+    expect(parseIssueSlug(`7-${"a".repeat(50)}`)).toEqual({ number: "7", slug: "a".repeat(50) });
+    expect(parseIssueSlug(`7-${"a".repeat(51)}`)).toBe(null);
+  });
+
   it("slugifies issue titles", () => {
-    expect(slugifyIssueTitle("✨ FEAT: Add login")).toBe("feat-add-login");
+    expect(slugifyIssueTitle("✨ FEAT: Add login")).toBe("add-login");
+    expect(slugifyIssueTitle("✨ FR: Add login")).toBe("add-login");
+    expect(slugifyIssueTitle("🐞 BUG: Crash on émoji ✨ input")).toBe("crash-on-emoji-input");
+    expect(slugifyIssueTitle("🛡️ SEC: harden headers")).toBe("harden-headers");
     expect(slugifyIssueTitle("")).toBe("issue");
+  });
+
+  it("cuts long slugs at a word boundary within 50 characters", () => {
+    const slug = slugifyIssueTitle(
+      "✨ FR: uniform issue and pull request templates with a strict branch slug rule",
+    );
+    expect(slug.length).toBeLessThanOrEqual(50);
+    expect(slug).toBe("uniform-issue-and-pull-request-templates-with-a");
+    expect(parseIssueSlug(`90-${slug}`)).not.toBe(null);
   });
 
   it("parses issue form YAML and seeds a draft", () => {
@@ -141,6 +199,11 @@ describe("git-flow edit-draft helpers", () => {
     expect(
       summaryIsFilled("## Summary\n\nShip the issue gate and PR draft.\n\n## Linked issues\n"),
     ).toBe(true);
+  });
+
+  it("reads an emoji Summary heading from the uniform template", () => {
+    expect(summaryIsFilled("## 📝 Summary\n\nShip the forms.\n\n## 🔗 Linked issues\n")).toBe(true);
+    expect(summaryIsFilled("## 📝 Summary\n\n<!-- Why -->\n\n## 🔗 Linked issues\n")).toBe(false);
   });
 
   it("injects Closes #N into the template line", () => {
