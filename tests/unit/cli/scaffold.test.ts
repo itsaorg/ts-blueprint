@@ -20,6 +20,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseCliArgs } from "../../../src/cli/args.js";
 import {
+  defaultFolder,
   isValidName,
   isValidRepo,
   resolveIdentity,
@@ -314,6 +315,11 @@ describe("identity questions", () => {
     expect(isValidName("My Lib")).toBe(false);
     expect(isValidRepo("acme/my-lib")).toBe(true);
     expect(isValidRepo("acme")).toBe(false);
+  });
+
+  it("names the default folder after the blueprint", () => {
+    expect(defaultFolder("@itsaorg/expo-blueprint")).toBe("my-expo-project");
+    expect(defaultFolder("@itsaorg/ts-blueprint")).toBe("my-ts-project");
   });
 
   it("takes defaults with --yes", async () => {
