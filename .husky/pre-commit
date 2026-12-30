@@ -3,7 +3,7 @@
 # 🔒 pre-commit
 # ---------------------------------------------------------------
 # Refuses a commit on main or develop, then runs the pre-commit
-# commands of .devenv/devenv.json.
+# commands of .vishwakarma/vk.json.
 #
 # HOW TO RUN:
 #   git commit

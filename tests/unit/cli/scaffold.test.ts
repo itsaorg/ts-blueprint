@@ -147,16 +147,16 @@ describe("scaffold", () => {
     expect(existsSync(path.join(target, "src/cli/main.ts"))).toBe(false);
   });
 
-  it("puts the repo name into devenv.json, and keeps the user's edits", () => {
-    put(source, ".devenv/devenv.json", '{\n  "name": "ts-blueprint",\n  "tasks": {}\n}\n');
+  it("puts the repo name into vk.json, and keeps the user's edits", () => {
+    put(source, ".vishwakarma/vk.json", '{\n  "name": "ts-blueprint",\n  "tasks": {}\n}\n');
     const options = { sourceDir: source, targetDir: target, identity, force: false, dryRun: false };
     const outcome = (): string | undefined =>
-      scaffold(options).find((entry) => entry.path === ".devenv/devenv.json")?.outcome;
-    const file = path.join(target, ".devenv", "devenv.json");
+      scaffold(options).find((entry) => entry.path === ".vishwakarma/vk.json")?.outcome;
+    const file = path.join(target, ".vishwakarma", "vk.json");
     expect(outcome()).toBe("created");
     expect(readFileSync(file, "utf8")).toBe('{\n  "name": "my-lib",\n  "tasks": {}\n}\n');
     expect(outcome()).toBe("unchanged");
-    put(target, ".devenv/devenv.json", '{ "name": "my-lib", "tools": ["gh"] }\n');
+    put(target, ".vishwakarma/vk.json", '{ "name": "my-lib", "tools": ["gh"] }\n');
     expect(outcome()).toBe("kept");
   });
 

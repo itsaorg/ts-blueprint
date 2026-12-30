@@ -99,7 +99,6 @@ Put product types under `src/`. Do not add a root `types/` directory. The publis
 | `npm run clean:dist`, `clean:coverage`, `clean:modules` | Delete `dist/`, `coverage/` or `node_modules/`                                                                                    | Yes, deletes it                     |
 | `npm run clean:all`                                     | Delete all three                                                                                                                  | Yes, deletes them                   |
 | `npm run cli:export -- <folder>`                        | Copy the compiled init CLI into another blueprint                                                                                 | Yes, in that folder                 |
-| `npm run npm:deprecate:reservation`                     | Deprecate the placeholder that reserved the npm name                                                                              | Yes, on npm                         |
 
 `docs/` is the TypeDoc site used for GitHub Pages. It is tracked, so commit it after `typedoc:build`.
 
@@ -107,26 +106,26 @@ Put product types under `src/`. Do not add a root `types/` directory. The publis
 
 Git, Git Flow, GitHub, npm and changesets go through `vk`. Every command that changes something has `--dry-run`, and `--yes --json` for scripts and agents. The [vk guide](https://github.com/itsaorg/vishwakarma/blob/main/docs/USAGE.md) has them all.
 
-| Command                                                          | What it does                                                                                          |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `vk doctor`                                                      | Checks this machine and repo, with a fix for each problem                                             |
-| `vk gf:feature:start`, `publish`, `finish`                       | A feature branch from start to cleanup. `bugfix`, `hotfix`, `release` and `support` work the same way |
-| `vk gf:release:backmerge`                                        | Brings `main` back into `develop` with a pull request                                                 |
-| `vk git:commit --all --file <file>`                              | Commits through the hooks                                                                             |
-| `vk git:pull`, `git:switch`, `git:sync:base`                     | Moves a branch forward, switches, or merges `develop` into your branch                                |
-| `vk git:tag:version --push`                                      | Tags the version in `package.json` on `main`                                                          |
-| `vk changeset:add`, `changeset:status`, `changeset:version`      | Writes, lists and applies changesets                                                                  |
-| `vk changeset:notes v1.2.0`                                      | Prints the changelog text of one version                                                              |
-| `vk gh:issue:create`, `gh:comment:create`, `gh:milestone:ensure` | Issues, comments and milestones                                                                       |
-| `vk gh:pr:checks`, `gh:pr:edit`, `gh:pr:assign`                  | Shows and edits a pull request                                                                        |
-| `vk gh:pr:review:merge <n> --body-file <file>`                   | Reviews a green pull request, merges it and finishes its branch                                       |
-| `vk gh:pr:dependabot`                                            | Lists, merges or closes the pull requests of Dependabot                                               |
-| `vk gh:run:watch`, `gh:run:logs`, `gh:run:rerun`                 | Workflow runs                                                                                         |
-| `vk gh:release:status v1.2.0`                                    | The workflow run and GitHub Release of a tag                                                          |
-| `vk gh:label:sync`                                               | Creates and updates the labels in `.github/labels.json`                                               |
-| `vk npm:deps:add`, `remove`, `update`, `outdated`                | Dependencies                                                                                          |
-| `vk npm:pack:smoke`                                              | Checks the files of the package without publishing it                                                 |
-| `vk npm:publish:local`, `npm:trust`, `npm:release`               | Reserves the name, sets up Trusted Publishing, and publishes                                          |
+| Command                                                                         | What it does                                                                                          |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `vk doctor`                                                                     | Checks this machine and repo, with a fix for each problem                                             |
+| `vk gf:feature:start`, `publish`, `finish`                                      | A feature branch from start to cleanup. `bugfix`, `hotfix`, `release` and `support` work the same way |
+| `vk gf:release:backmerge`                                                       | Brings `main` back into `develop` with a pull request                                                 |
+| `vk git:commit --all --file <file>`                                             | Commits through the hooks                                                                             |
+| `vk git:pull`, `git:switch`, `git:sync:base`                                    | Moves a branch forward, switches, or merges `develop` into your branch                                |
+| `vk git:tag:version --push`                                                     | Tags the version in `package.json` on `main`                                                          |
+| `vk changeset:add`, `changeset:status`, `changeset:version`                     | Writes, lists and applies changesets                                                                  |
+| `vk changeset:notes v1.2.0`                                                     | Prints the changelog text of one version                                                              |
+| `vk gh:issue:create`, `gh:comment:create`, `gh:milestone:ensure`                | Issues, comments and milestones                                                                       |
+| `vk gh:pr:checks`, `gh:pr:edit`, `gh:pr:assign`                                 | Shows and edits a pull request                                                                        |
+| `vk gh:pr:review:merge <n> --body-file <file>`                                  | Reviews a green pull request, merges it and finishes its branch                                       |
+| `vk gh:pr:dependabot`                                                           | Lists, merges or closes the pull requests of Dependabot                                               |
+| `vk gh:run:watch`, `gh:run:logs`, `gh:run:rerun`                                | Workflow runs                                                                                         |
+| `vk gh:release:status v1.2.0`                                                   | The workflow run and GitHub Release of a tag                                                          |
+| `vk gh:label:sync`                                                              | Creates and updates the labels in `.github/labels.json`                                               |
+| `vk npm:deps:add`, `remove`, `update`, `outdated`                               | Dependencies                                                                                          |
+| `vk npm:pack:smoke`                                                             | Checks the files of the package without publishing it                                                 |
+| `vk npm:publish:local`, `npm:trust`, `npm:release`, `npm:deprecate:reservation` | Reserves the name, sets up Trusted Publishing, publishes, and deprecates the placeholder              |
 
 Do not run `npm:publish:local`, `npm:trust` or `npm:release` unless a maintainer asked you to. Trusted Publishing is bound to `.github/workflows/release.yml`. A fix for an old line gets a tag such as `line-v1`, so `latest` stays on the highest version.
 
@@ -135,13 +134,11 @@ Hooks and GitHub Actions use the same commands. CI does not publish.
 ## 📁 Config and scripts
 
 ```text
-.devenv/devenv.json   The config of vk: tasks, hooks and runtimes
-scripts/prepare.mjs   Runs after an install: commit template and TypeDoc patch
-scripts/lib/          Shared helpers of the scripts below
-scripts/layout/       layout:check
-scripts/typedoc/      typedoc:build, and the patch for minimatch 11
-scripts/cli/          cli:export
-scripts/npm/          npm:deprecate:reservation
+.vishwakarma/vk.json   The config of vk: tasks, hooks and runtimes
+scripts/lib/           Shared helpers of the scripts below
+scripts/layout/        layout:check
+scripts/typedoc/       typedoc:build, and the patch for minimatch 11
+scripts/cli/           cli:export
 ```
 
 `scripts/` holds only what `vk` does not have. `vk config validate` checks the config, and `vk run` lists its tasks. To change what `check` or a hook runs, edit `tasks` or `hooks` in it.
@@ -188,7 +185,7 @@ The command should print `.github/COMMIT_TEMPLATE/commit.txt`. Lines in that fil
 
 ## 🪝 Husky hooks
 
-Hooks install through `prepare`. `vk` runs the commands under `hooks` in `.devenv/devenv.json`.
+Hooks install through `prepare`. `vk` runs the commands under `hooks` in `.vishwakarma/vk.json`.
 
 | Hook         | What it runs                                                            |
 | ------------ | ----------------------------------------------------------------------- |

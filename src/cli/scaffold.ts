@@ -6,7 +6,7 @@
  *   - a missing file is created;
  *   - a file that already matches is left alone (unchanged);
  *   - a file the user changed is kept, unless `force` is set;
- *   - `package.json`, `package-lock.json` and `devenv.json` get the identity;
+ *   - `package.json`, `package-lock.json` and `vk.json` get the identity;
  *   - a dry run reports the same plan and writes nothing.
  *
  * HOW TO RUN:
@@ -20,7 +20,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { applyDevenvIdentity, applyIdentity, applyLockIdentity } from "./package-json.js";
+import { applyVkIdentity, applyIdentity, applyLockIdentity } from "./package-json.js";
 import { isRemoved, overlayPrefixes } from "./options.js";
 import { listOverlayFiles, listTemplateFiles } from "./template-files.js";
 import type { FileOutcome } from "./types/file-outcome.js";
@@ -28,7 +28,7 @@ import type { ScaffoldEntry } from "./types/scaffold-entry.js";
 import type { ScaffoldOptions } from "./types/scaffold-options.js";
 
 /** The config of `vk`, which holds the name of the repo. */
-const DEVENV_CONFIG = ".devenv/devenv.json";
+const VK_CONFIG = ".vishwakarma/vk.json";
 
 /**
  * Writes a file, creating its folder, unless this is a dry run.
@@ -91,8 +91,8 @@ function plainFile(
 ): FileOutcome {
   const raw = readFileSync(source);
   const data =
-    relative === DEVENV_CONFIG
-      ? Buffer.from(applyDevenvIdentity(raw.toString("utf8"), options.identity))
+    relative === VK_CONFIG
+      ? Buffer.from(applyVkIdentity(raw.toString("utf8"), options.identity))
       : raw;
   if (!existsSync(target)) {
     write(target, data, options.dryRun);

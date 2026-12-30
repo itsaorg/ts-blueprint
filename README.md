@@ -108,7 +108,7 @@ The init CLI does most of this for you, so it is the shorter path.
 src/                Your library code (the package entry is dist/)
 tests/              Unit and consumer tests (Vitest)
 configs/            ESLint, Prettier, Vitest, TypeDoc and tsconfig pieces
-.devenv/            devenv.json, the config of vk
+.vishwakarma/       vk.json, the config of vk
 scripts/            The few scripts of this template that vk does not have
 .github/            CI and release workflows, issue forms, PR template, labels
 .husky/             Git hooks: guard main and develop, format, lint and run the full gate
@@ -138,7 +138,7 @@ Every tool comes with the project, so you never need a global TypeScript, ESLint
 1. Reserve the npm name once from your machine: `vk npm:publish:local`. It publishes a `0.0.0` placeholder.
 2. Link npm Trusted Publishing to your repo's release workflow: `vk npm:trust`.
 3. Release through Git Flow: `vk gf:release:start <version>`, `vk changeset:version`, `vk git:commit`, `vk gf:release:publish`, and `vk gf:release:finish` after the merge. On `main`, `vk git:tag:version --push` pushes the `v*` tag, which publishes to npm with provenance and creates the GitHub Release. `vk gf:release:backmerge` brings `main` back into `develop`.
-4. Mark the placeholder as deprecated: `npm run npm:deprecate:reservation`.
+4. Mark the placeholder as deprecated: `vk npm:deprecate:reservation`.
 
 ## ⚙️ GitHub settings for your new repo
 

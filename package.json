@@ -52,7 +52,7 @@
     }
   },
   "scripts": {
-    "prepare": "husky && node scripts/prepare.mjs",
+    "prepare": "husky && vk git:setup && node scripts/typedoc/apply-minimatch11-patch.mjs",
     "setup": "npm clean-install && npm run check",
     "vk": "vk",
     "check": "vk check",
@@ -80,7 +80,6 @@
     "clean:all": "vk clean dist coverage node_modules",
     "typedoc:build": "node scripts/typedoc/build.mjs",
     "cli:export": "node scripts/cli/export.mjs",
-    "npm:deprecate:reservation": "node scripts/npm/deprecate-reservation.mjs",
     "prepublishOnly": "npm run tsc:build"
   },
   "devDependencies": {
@@ -88,7 +87,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
-    "@itsaorg/vishwakarma": "^0.2.2",
+    "@itsaorg/vishwakarma": "^0.3.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^10.17.0",

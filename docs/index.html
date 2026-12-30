@@ -170,7 +170,7 @@
 <pre><code class="text">src/                Your library code (the package entry is dist/)
 tests/              Unit and consumer tests (Vitest)
 configs/            ESLint, Prettier, Vitest, TypeDoc and tsconfig pieces
-.devenv/            devenv.json, the config of vk
+.vishwakarma/       vk.json, the config of vk
 scripts/            The few scripts of this template that vk does not have
 .github/            CI and release workflows, issue forms, PR template, labels
 .husky/             Git hooks: guard main and develop, format, lint and run the full gate
@@ -235,7 +235,7 @@ docs/               TypeDoc site for GitHub Pages
 <li>Reserve the npm name once from your machine: <code>vk npm:publish:local</code>. It publishes a <code>0.0.0</code> placeholder.</li>
 <li>Link npm Trusted Publishing to your repo's release workflow: <code>vk npm:trust</code>.</li>
 <li>Release through Git Flow: <code>vk gf:release:start &lt;version&gt;</code>, <code>vk changeset:version</code>, <code>vk git:commit</code>, <code>vk gf:release:publish</code>, and <code>vk gf:release:finish</code> after the merge. On <code>main</code>, <code>vk git:tag:version --push</code> pushes the <code>v*</code> tag, which publishes to npm with provenance and creates the GitHub Release. <code>vk gf:release:backmerge</code> brings <code>main</code> back into <code>develop</code>.</li>
-<li>Mark the placeholder as deprecated: <code>npm run npm:deprecate:reservation</code>.</li>
+<li>Mark the placeholder as deprecated: <code>vk npm:deprecate:reservation</code>.</li>
 </ol>
 <h2 id="⚙️-github-settings-for-your-new-repo" class="tsd-anchor-link">⚙️ GitHub settings for your new repo<a href="#⚙️-github-settings-for-your-new-repo" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>These live in GitHub, not in git:</p>

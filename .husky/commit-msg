@@ -2,8 +2,8 @@
 # ==============================================================
 # 💬 commit-msg
 # ---------------------------------------------------------------
-# Checks the commit message against Conventional Commits, for
-# example: feat(storage): add page address type
+# Runs the commit-msg commands of .vishwakarma/vk.json. Commitlint
+# wants Conventional Commits: feat(storage): add page address type
 #
 # HOW TO RUN:
 #   git commit
@@ -14,4 +14,4 @@
 # Author: Astitv Singh <https://github.com/astitvsingh>
 # SPDX-License-Identifier: Apache-2.0
 # ==============================================================
-npm run commitlint -- --edit "$1"
+npx --no -- vk hook run commit-msg "$1"

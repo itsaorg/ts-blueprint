@@ -3,7 +3,7 @@
 # 🚀 pre-push
 # ---------------------------------------------------------------
 # Refuses a push to main or develop, then runs the pre-push
-# commands of .devenv/devenv.json.
+# commands of .vishwakarma/vk.json.
 #
 # HOW TO RUN:
 #   git push

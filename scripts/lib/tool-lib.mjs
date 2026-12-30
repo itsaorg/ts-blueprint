@@ -4,8 +4,8 @@
  * 🧰 Tool library
  * ---------------------------------------------------------------
  * Shared helpers for the scripts of this repo:
- * boxed emoji logs, repo-root discovery, `package.json` identity,
- * shell / npm runners, TTY yes/no prompts, and npm/GitHub helpers.
+ * boxed emoji logs, repo-root discovery, `package.json` identity and
+ * tool runners.
  * Import from sibling tools — do not duplicate logging here.
  *
  * HOW TO RUN:
@@ -21,7 +21,7 @@
 /**
  * Shared helpers for the scripts of this repo.
  *
- * 💡 Boxed emoji logging, repo identity, command runners, and TTY prompts.
+ * 💡 Boxed emoji logging, repo identity, and command runners.
  * Safe to copy into any repo. The root is the nearest parent with `package.json`.
  *
  * @module tool-lib
@@ -36,8 +36,6 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import readline from "node:readline/promises";
-import { stdin as input, stdout as output } from "node:process";
 
 /**
  * Walks upward from a directory until `package.json` is found.
@@ -301,93 +299,5 @@ export function runTool(options) {
   } catch {
     logError(`${label} failed`);
     return 1;
-  }
-}
-
-/**
- * Whether stdin is an interactive TTY.
- *
- * @returns {boolean} True when prompts are allowed.
- */
-export function isInteractive() {
-  return Boolean(input.isTTY);
-}
-
-/**
- * Asks a yes/no question on TTY.
- *
- * @param {string} label - Question text.
- * @param {boolean} [defaultYes=false] - Default on Enter.
- * @returns {Promise<boolean>} True when yes.
- */
-export async function askYesNo(label, defaultYes = false) {
-  const hint = defaultYes ? "Y/n" : "y/N";
-  const rl = readline.createInterface({ input, output });
-  try {
-    const answer = (await rl.question(`❓ ${label} (${hint}): `)).trim().toLowerCase();
-    if (answer === "") {
-      return defaultYes;
-    }
-    return /^(y|yes)$/.test(answer);
-  } finally {
-    rl.close();
-  }
-}
-
-/**
- * Whether `-y` / `--yes` was passed on argv.
- *
- * @returns {boolean} True when non-interactive yes was requested.
- */
-export function hasYesFlag() {
-  return process.argv.slice(2).some((arg) => arg === "-y" || arg === "--yes");
-}
-
-/**
- * Returns whether the exact `name@version` exists on the registry.
- *
- * @param {string} spec - Specifier `name@version`.
- * @returns {boolean} True when visible.
- */
-export function packageSpecExistsOnRegistry(spec) {
-  try {
-    run(`npm view "${spec}" version`, { inherit: false });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Prints the npm whoami identity or throws.
- *
- * @returns {string} Logged-in npm username.
- */
-export function requireNpmWhoami() {
-  try {
-    const user = run("npm whoami", { inherit: false });
-    if (!user) {
-      throw new Error("empty whoami");
-    }
-    return user;
-  } catch {
-    throw new Error(
-      "npm whoami failed. Log in with an account that can publish under the package scope (npm login), then retry.",
-    );
-  }
-}
-
-/**
- * Reads the latest published version string for a package name, if any.
- *
- * @param {string} name - Package name.
- * @returns {string | null} Version or null.
- */
-export function readPublishedVersion(name) {
-  try {
-    const version = run(`npm view "${name}" version`, { inherit: false });
-    return version || null;
-  } catch {
-    return null;
   }
 }
