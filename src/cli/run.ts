@@ -25,7 +25,7 @@ import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseCliArgs } from "./args.js";
-import { resolveIdentity, type Ask } from "./identity.js";
+import { defaultFolder, resolveIdentity, type Ask } from "./identity.js";
 import { optionHelpLines, resolveChoices } from "./options.js";
 import { scaffold } from "./scaffold.js";
 import { cloneTemplate, readOwnTemplateSource } from "./template-source.js";
@@ -183,8 +183,8 @@ export async function run(argv: readonly string[]): Promise<number> {
   let cloned: string | null = null;
   try {
     console.log(`\n🧰 ${source.name} ${source.version}\n`);
-    const dir =
-      args.dir ?? (ask === null ? "my-ts-lib" : await ask("📁 Project folder", "my-ts-lib"));
+    const folder = defaultFolder(source.name);
+    const dir = args.dir ?? (ask === null ? folder : await ask("📁 Project folder", folder));
     const targetDir = path.resolve(dir);
     const identity = await resolveIdentity(args, dir, gitUserName(), ask);
     const choices = await resolveChoices(source.options, args.choices, ask);

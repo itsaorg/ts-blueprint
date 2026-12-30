@@ -47,7 +47,22 @@ export function suggestName(dir: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, "-")
     .replace(/^[-._]+|[-._]+$/g, "");
-  return base || "my-ts-lib";
+  return base || "my-project";
+}
+
+/**
+ * The folder for a new project when the user names none.
+ *
+ * @param templateName - npm name of the blueprint.
+ * @returns A folder name that says which blueprint it came from.
+ *
+ * @example
+ * ```ts
+ * defaultFolder("@itsaorg/expo-blueprint"); // "my-expo-project"
+ * ```
+ */
+export function defaultFolder(templateName: string): string {
+  return `my-${suggestName(templateName).replace(/-blueprint$/, "")}-project`;
 }
 
 /**

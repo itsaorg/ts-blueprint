@@ -20,6 +20,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseCliArgs } from "../../../src/cli/args.js";
 import {
+  defaultFolder,
   isValidName,
   isValidRepo,
   resolveIdentity,
@@ -144,6 +145,19 @@ describe("scaffold", () => {
     });
     expect(readFileSync(path.join(target, "CHANGELOG.md"), "utf8")).toBe("# @acme/my-lib\n");
     expect(existsSync(path.join(target, "src/cli/main.ts"))).toBe(false);
+  });
+
+  it("puts the repo name into vk.json, and keeps the user's edits", () => {
+    put(source, ".vishwakarma/vk.json", '{\n  "name": "ts-blueprint",\n  "tasks": {}\n}\n');
+    const options = { sourceDir: source, targetDir: target, identity, force: false, dryRun: false };
+    const outcome = (): string | undefined =>
+      scaffold(options).find((entry) => entry.path === ".vishwakarma/vk.json")?.outcome;
+    const file = path.join(target, ".vishwakarma", "vk.json");
+    expect(outcome()).toBe("created");
+    expect(readFileSync(file, "utf8")).toBe('{\n  "name": "my-lib",\n  "tasks": {}\n}\n');
+    expect(outcome()).toBe("unchanged");
+    put(target, ".vishwakarma/vk.json", '{ "name": "my-lib", "tools": ["gh"] }\n');
+    expect(outcome()).toBe("kept");
   });
 
   it("changes nothing on a second run", () => {
@@ -301,6 +315,11 @@ describe("identity questions", () => {
     expect(isValidName("My Lib")).toBe(false);
     expect(isValidRepo("acme/my-lib")).toBe(true);
     expect(isValidRepo("acme")).toBe(false);
+  });
+
+  it("names the default folder after the blueprint", () => {
+    expect(defaultFolder("@itsaorg/expo-blueprint")).toBe("my-expo-project");
+    expect(defaultFolder("@itsaorg/ts-blueprint")).toBe("my-ts-project");
   });
 
   it("takes defaults with --yes", async () => {

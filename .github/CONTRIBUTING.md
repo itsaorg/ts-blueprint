@@ -8,7 +8,8 @@
   - [📥 Clone and install](#-clone-and-install)
   - [🌱 Start a branch](#-start-a-branch)
   - [🧪 Scripts](#-scripts)
-  - [📁 `.devenv` layout](#-devenv-layout)
+  - [🛠️ vk commands](#️-vk-commands)
+  - [📁 Config and scripts](#-config-and-scripts)
   - [🐶 Prepare lifecycle](#-prepare-lifecycle)
   - [🚀 Setup (after clone)](#-setup-after-clone)
   - [💬 Commit messages](#-commit-messages)
@@ -29,7 +30,9 @@ Install these before you clone:
 1. Git.
 2. Node.js at the version in `.nvmrc`. Check with `node -v`.
 3. npm (it ships with Node).
-4. Git Flow AVH, only if you will start topic branches the way this repo expects. Install from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation), then verify with `git flow version`. On Windows, use Git Bash. Missing AVH soft-skips `gf:setup` during prepare; start/publish/finish helpers print an install guide and exit.
+4. The GitHub CLI (`gh`), signed in, for the commands that use GitHub.
+
+`vk` checks all of this with `vk doctor`, and `vk machine install` installs what is missing.
 
 You do not need a global TypeScript install. Project tools live in `devDependencies` and run through `npm run`.
 
@@ -47,173 +50,112 @@ cd <repository directory>
 npm clean-install
 ```
 
-`npm clean-install` installs the exact lockfile (same as the old `npm ci` alias; this repo uses the long name). It runs `prepare` (Husky, local commit template, gh/npm auth when possible, label sync). Do not use `npm install` for a clean checkout unless a maintainer asked you to refresh the lockfile.
+`npm clean-install` installs the exact lockfile (same as the old `npm ci` alias; this repo uses the long name) and runs [`prepare`](#-prepare-lifecycle). Do not use `npm install` for a clean checkout unless a maintainer asked you to refresh the lockfile.
+
+This repo pins [`vk`](https://github.com/itsaorg/vishwakarma) (`@itsaorg/vishwakarma`) as a dev dependency. The guides write `vk <command>`, which works after `npm install --global @itsaorg/vishwakarma` and hands over to the pinned version. Without the global copy, run `npm run vk -- <command>`.
 
 ## 🌱 Start a branch
 
-Branches follow Git Flow AVH: `main`, `develop`, `feature/`, `bugfix/`, `release/`, `hotfix/`, `support/`. Tags use the prefix `v`.
+Branches follow Git Flow: `main`, `develop`, `feature/`, `bugfix/`, `release/`, `hotfix/`, `support/`. Tags use the prefix `v`.
 
-A feature or bugfix branch is named `feature/<issue>-<slug>` (or `bugfix/<issue>-<slug>`). The slug is kebab-case (`a-z`, `0-9`, single dashes), at most 50 characters, and leaves out the title prefix: issue #42 `✨ FR: Add login` starts `feature/42-add-login`. `gf:feature:start` and `gf:bugfix:start` build the slug from the issue title and refuse any other name.
-
-Day-to-day work starts from `develop`:
+A feature or bugfix branch is named `feature/<issue>-<slug>` (or `bugfix/<issue>-<slug>`). The slug is kebab-case (`a-z`, `0-9`, single dashes), at most 50 characters, and leaves out the title prefix: issue #42 `✨ FR: Add login` starts `feature/42-add-login`.
 
 ```bash
-git checkout develop
+vk gf:feature:start 42-add-login
 ```
 
-```bash
-git pull origin develop
-```
+It starts from the newest `develop` on GitHub, and stops when the issue is closed. With `--worktree` the branch gets its own folder. See [HOW-TO.md](HOW-TO.md) for the whole path.
 
-```bash
-npm run gf:feature:start
-```
-
-With no args on a TTY, start lists open issues (or creates one via `.git/ISSUE_EDITMSG` seeded from the Feature request form — typed starts skip the form chooser) and then starts `feature/<number>-<slug>` from that issue. New issues get form + Git Flow labels, optional extra labels, and optional assignees picked from repo collaborators. After start, the topic branch is linked on the issue **Development** sidebar (`createLinkedBranch`; soft-fail). Publish prompts the same assignee picker for the PR and links the PR via `addCloseIssueReferences`. Finish closes the issue explicitly when base is not the default branch, and verifies remote topic-branch deletion. Pass an existing name to skip the picker: `npm run gf:feature:start -- 12-add-export`. Finish via `npm run gf:feature:finish` (never `git flow feature finish`) — see [HOW-TO.md](HOW-TO.md).
-
-When the change should bump the published package, run `npm run changeset:add` on the topic branch (or let `gf:feature:publish` prompt major|minor and write a canonical pending file). Include the pending `.changeset/*.md` in the same PR. Semver: feature = minor or major; bugfix/hotfix/support guided = patch. Run `npm run changeset:version` only on `release/*` or `hotfix/*` (clean tree) — never on `develop` or `main`. Tags (`v*`) trigger `.github/workflows/release.yml`.
+When the change should bump the published package, run `vk changeset:add` on the branch and commit the new `.changeset/*.md` file with it. A feature is a minor or major version, a bugfix a patch. `vk changeset:version` runs only on `release/*` and `hotfix/*`. Tags (`v*`) start `.github/workflows/release.yml`.
 
 Put product types under `src/`. Do not add a root `types/` directory. The published entry is `dist/`.
 
 ## 🧪 Scripts
 
-Every `package.json` script name starts with the tool, then an action (`tsc:typecheck`, `vitest:run`). Repo command scripts run `node .devenv/deps/<tool>/<action>.mjs`. Machine runtime scripts live under `.devenv/tools/`. Clean scripts run `node .devenv/utils/clean.mjs`. Call them with `npm run`. Do not call `tsc`, `eslint`, or `vitest` directly. Every code file starts with the boxed banner: emoji title, what the file does, how to run or load it, and the Apache-2.0 copyright.
+`package.json` holds the commands of this repo. Every name starts with the tool, then an action (`tsc:typecheck`, `vitest:run`). Call them with `npm run`, not `tsc`, `eslint` or `vitest` directly. Every code file starts with the boxed banner: emoji title, what the file does, how to run or load it, and the Apache-2.0 copyright.
 
-| Script                                               | What it does                                                                                                           | Writes files?                                      |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `npm run check`                                      | CI gate, in order: `tsc:typecheck`, `prettier:check`, `eslint:lint`, `layout:check`, `vitest:run`, `tsc:build`         | Yes. The last step rebuilds `dist/`                |
-| `npm run tsc:typecheck`                              | Typecheck only (`tsc --noEmit`)                                                                                        | No                                                 |
-| `npm run tsc:emit`                                   | Emit JavaScript and declarations into `dist/`                                                                          | Yes, `dist/`                                       |
-| `npm run tsc:build`                                  | `clean:dist`, then `tsc:emit`                                                                                          | Yes, replaces `dist/`                              |
-| `npm run clean:dist`                                 | Delete `dist/` through `.devenv/utils/clean.mjs`                                                                       | Yes, deletes `dist/`                               |
-| `npm run clean:coverage`                             | Delete `coverage/` through `.devenv/utils/clean.mjs`                                                                   | Yes, deletes `coverage/`                           |
-| `npm run clean:docs`                                 | Delete tracked `docs/` through `.devenv/utils/clean.mjs`                                                               | Yes, deletes `docs/`                               |
-| `npm run clean:modules`                              | Delete `node_modules/` through `.devenv/utils/clean.mjs`                                                               | Yes, deletes `node_modules/`                       |
-| `npm run clean:all`                                  | `clean:dist`, `clean:coverage`, `clean:docs`, then `clean:modules`                                                     | Yes, deletes those trees                           |
-| `npm run prettier:check`                             | Check formatting                                                                                                       | No                                                 |
-| `npm run prettier:write`                             | Rewrite formatting                                                                                                     | Yes, source and docs                               |
-| `npm run eslint:lint`                                | Lint                                                                                                                   | No                                                 |
-| `npm run eslint:fix`                                 | Lint and autofix                                                                                                       | Yes, source                                        |
-| `npm run layout:check`                               | One principal export per source file                                                                                   | No                                                 |
-| `npm run vitest:run`                                 | Tests once                                                                                                             | No                                                 |
-| `npm run vitest:verbose`                             | Tests once, verbose reporter                                                                                           | No                                                 |
-| `npm run vitest`                                     | Vitest in watch mode                                                                                                   | No, until you quit the watcher                     |
-| `npm run vitest:coverage`                            | Tests plus a coverage report                                                                                           | Yes, `coverage/`                                   |
-| `npm run commitlint`                                 | Check a commit message                                                                                                 | No                                                 |
-| `npm run lint-staged`                                | Prettier and ESLint on staged files                                                                                    | Yes, staged files                                  |
-| `npm run typedoc:build`                              | Generate API docs into `docs/`                                                                                         | Yes, `docs/`                                       |
-| `npm run docify:typedoc`                             | `clean:docs`, then `typedoc:build` (regenerate GitHub Pages site)                                                      | Yes, replaces `docs/`                              |
-| `npm run changeset:add`                              | Interactive pending Changeset note (refuses `main`/`develop`/`release/*`)                                              | Yes, `.changeset/*.md`                             |
-| `npm run changeset:status`                           | Show pending Changesets                                                                                                | No                                                 |
-| `npm run changeset:version`                          | Apply Changesets on `release/*` or `hotfix/*` only (refuses `develop`/`main`)                                          | Yes, `package.json`, `CHANGELOG.md`, `.changeset/` |
-| `npm run gf:feature:start`                           | Clean synced `develop`, pick/create issue, start `feature/<number>-<slug>`                                             | Yes, local branch (may create a GitHub issue)      |
-| `npm run gf:feature:publish`                         | Changeset gate, push, pick or create PR into `develop`                                                                 | Yes, remote branch + GitHub PR                     |
-| `npm run gf:feature:finish`                          | CI + approve + issue link + merge commit (TTY/flags can squash), then delete topic branch (`--allow-unapproved` / TTY) | Yes, merges PR; deletes local/remote topic branch  |
-| `npm run git:tag:version`                            | On `main`, create annotated `v*` from `package.json` (optional `--push`)                                               | Yes, local (and remote) git tag                    |
-| `npm run git:pull`                                   | Fast-forward the current branch from origin (refuses merge or rebase)                                                  | Yes, local branch                                  |
-| `npm run git:upstream:set`                           | Point a local branch (default current) at `origin/<branch>` and print ahead/behind                                     | Yes, local branch config                           |
-| `npm run git:switch`                                 | Switch to an existing local branch (never creates one; refuses uncommitted tracked changes)                            | Yes, working tree                                  |
-| `npm run git:sync:base`                              | Merge `origin/<base>` (default `develop`) into the current topic branch with a merge commit                            | Yes, local branch                                  |
-| `npm run git:tag:verify`                             | Fail unless the tag (argument or `GITHUB_REF_NAME`) equals `v` + the `package.json` version                            | No                                                 |
-| `npm run npm:pack:smoke`                             | Dry-run `npm pack` and assert `dist/` is in the tarball                                                                | No (read-only dry-run)                             |
-| `npm run gf:bugfix:start`                            | Clean synced `develop`, pick/create issue, start `bugfix/<number>-<slug>`                                              | Yes, local branch (may create a GitHub issue)      |
-| `npm run gf:bugfix:publish`                          | Changeset gate, push, pick or create PR into `develop`                                                                 | Yes, remote branch + GitHub PR                     |
-| `npm run gf:bugfix:finish`                           | CI + approve + issue link + merge commit (TTY/flags can squash), then delete topic branch                              | Yes, merges PR; deletes local/remote topic branch  |
-| `npm run gf:hotfix:start`                            | Start `hotfix/<x.y.z>` from `main` (refuses version ≤ registry/git `v*` floor)                                         | Yes, local branch                                  |
-| `npm run gf:hotfix:publish`                          | Pending or versioned gate, push, open/ensure PR into `main`                                                            | Yes, remote branch + GitHub PR                     |
-| `npm run gf:hotfix:finish`                           | After merged+approved (+ version gates): delete hotfix branch                                                          | Yes, deletes local/remote hotfix branch            |
-| `npm run gf:release:start`                           | Start `release/<x.y.z>` from `develop` (refuses version ≤ registry/git `v*` floor, or Dependabot-visible stale deps)   | Yes, local branch                                  |
-| `npm run gf:release:publish`                         | Pending or versioned gate, push, open/ensure PR into `main`                                                            | Yes, remote branch + GitHub PR                     |
-| `npm run gf:release:finish`                          | After merged+approved (+ version gates): delete release branch                                                         | Yes, deletes local/remote release branch           |
-| `npm run gf:release:backmerge`                       | After the tag: PR `main` → `develop`, wait for checks, merge commit (`--admin`, `--no-merge`)                          | Yes, GitHub PR and merge into `develop`            |
-| `npm run gf:support:start`                           | Start `support/<name>` from `<base>` (AVH)                                                                             | Yes, local branch                                  |
-| `npm run gf:support:publish`                         | Pending-changeset gate, `git push -u`, open/ensure PR (interactive base)                                               | Yes, remote branch + GitHub PR                     |
-| `npm run gf:support:finish`                          | After merged+approved PR: delete support branch when retiring the line                                                 | Yes, deletes local/remote support branch           |
-| `npm run husky:prepare`                              | Install git hooks                                                                                                      | Yes, `.husky/_` internals                          |
-| `npm run prepare`                                    | Husky, then idempotent git/node/gh/npm/git-flow setups                                                                 | Yes, hooks, local git config, labels when allowed  |
-| `npm run git:setup`                                  | Ensure git is installed and local `commit.template` is set                                                             | Yes, local git config                              |
-| `npm run git:commit -- --all -F .git/commit-msg.txt` | Commits through the hooks with a message file (one place for every commit)                                             | Yes, a commit                                      |
-| `npm run node:setup`                                 | Ensure Node on PATH; soft-check major vs `.nvmrc` (else `engines.node`)                                                | No                                                 |
-| `npm run npm:setup`                                  | Ensure npm auth on a TTY (skips CI; never `npm:trust`)                                                                 | Yes, npm login when needed                         |
-| `npm run gf:setup`                                   | Ensure Git Flow AVH init for `main`/`develop` (skips if missing)                                                       | Yes, local git-flow config when present            |
-| `npm run npm:publish:local`                          | Interactive npm name reservation (registry-aware dist-tag)                                                             | Yes, publishes to npm                              |
-| `npm run npm:publish:worker`                         | Publish-if-missing from CI with provenance + registry-aware dist-tag (`NPM_DIST_TAG` override)                         | Yes, publishes to npm                              |
-| `npm run npm:list-published-versions`                | List versions on the registry for a package name                                                                       | No                                                 |
-| `npm run npm:max-semver`                             | Print the highest semver from argv                                                                                     | No                                                 |
-| `npm run npm:resolve-publish-dist-tag`               | Resolve `latest` vs `line-v{major}` dist-tag for the local version                                                     | No                                                 |
-| `npm run npm:release`                                | `tsc:build`, then `npm:publish:worker`                                                                                 | Yes, `dist/` and npm                               |
-| `npm run npm:trust`                                  | Link Trusted Publishing                                                                                                | Yes, npm trust settings                            |
-| `npm run npm:deprecate:reservation`                  | Deprecate a name-reservation publish                                                                                   | Yes, npm deprecation message                       |
-| `npm run setup`                                      | Git/Node checks, `npm clean-install` (runs `prepare`), then `check`                                                    | Yes, `node_modules/` and `dist/`                   |
-| `npm run gh:label:sync`                              | Exclusive sync of `.github/labels.json` with `gh` (upsert catalog; delete remote labels not listed)                    | Yes, GitHub labels                                 |
-| `npm run gh:pr:dependabot`                           | List open Dependabot PRs; `merge <n>` into `develop` (green checks, merge commit) or `close <n>`                       | Yes, merges or closes the PR                       |
-| `npm run gh:pr:checks`                               | Show or wait for a PR's CI checks (`<n> --watch`)                                                                      | No                                                 |
-| `npm run gh:pr:assign`                               | Add assignees to a PR through the REST issues API (`--pr <n> --assignee <login>`)                                      | Yes, edits the PR                                  |
-| `npm run gh:comment:create`                          | Post a comment on an issue or PR (`<n> --body-file <f>`)                                                               | Yes, posts a comment                               |
-| `npm run gh:issue:create`                            | Create an issue from `.github/ISSUE_BODY.md` (or `BODY_FILE`); `gh:issue:preview` dry-runs it                          | Yes, creates a GitHub issue                        |
-| `npm run gh:milestone:ensure`                        | Create a milestone by title when missing (`--copy-from <repo>`, `--description`, `--due`)                              | Yes, GitHub milestone                              |
-| `npm run gh:pr:edit`                                 | Change a PR title (`--title`) or body (`--body-file`)                                                                  | Yes, edits the PR                                  |
-| `npm run gh:pr:review:merge -- <n> --body-file <f>`  | Review (approve, or a comment review on your own PR), then merge through `gf:*:finish`; `--admin` bypasses protection  | Yes, reviews and merges the PR                     |
-| `npm run gh:run:logs`                                | Print a workflow run's failed-step logs (`<run-id>` or `<workflow> <ref>`, `--all`)                                    | No                                                 |
-| `npm run gh:run:rerun`                               | Re-run a run's failed jobs on the same commit and wait (`--all`, `--no-watch`)                                         | Yes, starts a workflow run                         |
-| `npm run gh:run:watch`                               | Follow the newest run of a workflow on a branch or tag and fail when it fails (`<workflow> <ref>`)                     | No                                                 |
-| `npm run gh:release:status`                          | Report a tag's release run, GitHub Release, and GHCR image (skipped without a `Dockerfile`)                            | No                                                 |
-| `npm run npm:deps:add`                               | Add or upgrade dependencies in `package.json` and `package-lock.json` (`--save-dev`)                                   | Yes, `package.json` and lockfile                   |
-| `npm run npm:deps:outdated`                          | List dependencies that are behind (`--strict` fails on any Dependabot would open a pull request for)                   | No                                                 |
-| `npm run npm:deps:update`                            | Move dependencies to the newest version in their major (`npm update --save`)                                           | Yes, `package.json` and lockfile                   |
-| `npm run npm:deps:remove`                            | Remove dependencies from `package.json` and `package-lock.json`                                                        | Yes, `package.json` and lockfile                   |
-| `npm run gh:setup`                                   | Ensure `gh` auth, then exclusive label sync                                                                            | Yes, GitHub labels when authenticated              |
+| Script                                                  | What it does                                                                                                                      | Writes files?                       |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `npm run setup`                                         | `npm clean-install` (runs `prepare`), then `check`                                                                                | Yes, `node_modules/` and `dist/`    |
+| `npm run check`                                         | CI gate through `vk check`, in order: `tsc:typecheck`, `prettier:check`, `eslint:lint`, `layout:check`, `vitest:run`, `tsc:build` | Yes. The last step rebuilds `dist/` |
+| `npm run vk -- <command>`                               | Runs the pinned `vk`                                                                                                              | Depends on the command              |
+| `npm run tsc:typecheck`                                 | Typecheck only (`tsc --noEmit`)                                                                                                   | No                                  |
+| `npm run tsc:emit`                                      | Emit JavaScript and declarations into `dist/`                                                                                     | Yes, `dist/`                        |
+| `npm run tsc:build`                                     | `clean:dist`, then `tsc:emit`                                                                                                     | Yes, replaces `dist/`               |
+| `npm run prettier:check`                                | Check formatting                                                                                                                  | No                                  |
+| `npm run prettier:write`                                | Rewrite formatting                                                                                                                | Yes, source and docs                |
+| `npm run eslint:lint`                                   | Lint                                                                                                                              | No                                  |
+| `npm run eslint:fix`                                    | Lint and autofix                                                                                                                  | Yes, source                         |
+| `npm run layout:check`                                  | One principal export per source file                                                                                              | No                                  |
+| `npm run format:check`                                  | `prettier:check`, `eslint:lint`, then `layout:check`                                                                              | No                                  |
+| `npm run format:write`                                  | `prettier:write`, `eslint:fix`, then `layout:check`                                                                               | Yes, source and docs                |
+| `npm run vitest`                                        | Vitest in watch mode                                                                                                              | No                                  |
+| `npm run vitest:run`                                    | Tests once                                                                                                                        | No                                  |
+| `npm run vitest:verbose`                                | Tests once, verbose reporter                                                                                                      | No                                  |
+| `npm run vitest:coverage`                               | Tests plus a coverage report                                                                                                      | Yes, `coverage/`                    |
+| `npm run commitlint`                                    | Check a commit message                                                                                                            | No                                  |
+| `npm run lint-staged`                                   | Prettier and ESLint on staged files                                                                                               | Yes, staged files                   |
+| `npm run typedoc:build`                                 | Regenerate the GitHub Pages site in `docs/`                                                                                       | Yes, replaces `docs/`               |
+| `npm run clean:dist`, `clean:coverage`, `clean:modules` | Delete `dist/`, `coverage/` or `node_modules/`                                                                                    | Yes, deletes it                     |
+| `npm run clean:all`                                     | Delete all three                                                                                                                  | Yes, deletes them                   |
+| `npm run cli:export -- <folder>`                        | Copy the compiled init CLI into another blueprint                                                                                 | Yes, in that folder                 |
 
-Do not run the `npm:*` scripts unless a maintainer asked you to publish or change trust. When Trusted Publishing is configured, it is bound to `.github/workflows/release.yml` (bind with `npm run npm:trust`; see HOW-TO). `npm:publish:worker` never attaches `latest` to a version below the registry max (it uses `line-v{major}` instead; npm rejects bare `v0`/`v1` as SemVer ranges). Release/hotfix starts refuse versions that are not strictly above max(npm, local `v*` tags). Solo maintainers under branch protection: pass `--admin` to a finish script or to `gh:pr:dependabot -- merge` (for example `npm run gf:feature:finish -- --allow-unapproved --admin --pr 25 --merge`); it merges with a merge commit through admin rights when self-approval is blocked, and refuses `--squash`. Non-interactive publish `--body-file` paths belong under `.git/` and must not be committed.
+`docs/` is the TypeDoc site used for GitHub Pages. It is tracked, so commit it after `typedoc:build`.
 
-`docs/` is the TypeDoc site used for GitHub Pages. It is tracked. `clean:docs` and `docify:typedoc` rewrite that tree; after `clean:all`, run `npm run docify:typedoc` and commit `docs/` again before you push Pages content.
+## 🛠️ vk commands
 
-Hooks and GitHub Actions call `npm run` only. CI runs `npm run check` and does not publish.
+Git, Git Flow, GitHub, npm and changesets go through `vk`. Every command that changes something has `--dry-run`, and `--yes --json` for scripts and agents. The [vk guide](https://github.com/itsaorg/vishwakarma/blob/main/docs/USAGE.md) has them all.
 
-## 📁 `.devenv` layout
+| Command                                                                         | What it does                                                                                          |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `vk doctor`                                                                     | Checks this machine and repo, with a fix for each problem                                             |
+| `vk gf:feature:start`, `publish`, `finish`                                      | A feature branch from start to cleanup. `bugfix`, `hotfix`, `release` and `support` work the same way |
+| `vk gf:release:backmerge`                                                       | Brings `main` back into `develop` with a pull request                                                 |
+| `vk git:commit --all --file <file>`                                             | Commits through the hooks                                                                             |
+| `vk git:pull`, `git:switch`, `git:sync:base`                                    | Moves a branch forward, switches, or merges `develop` into your branch                                |
+| `vk git:tag:version --push`                                                     | Tags the version in `package.json` on `main`                                                          |
+| `vk changeset:add`, `changeset:status`, `changeset:version`                     | Writes, lists and applies changesets                                                                  |
+| `vk changeset:notes v1.2.0`                                                     | Prints the changelog text of one version                                                              |
+| `vk gh:issue:create`, `gh:comment:create`, `gh:milestone:ensure`                | Issues, comments and milestones                                                                       |
+| `vk gh:pr:checks`, `gh:pr:edit`, `gh:pr:assign`                                 | Shows and edits a pull request                                                                        |
+| `vk gh:pr:review:merge <n> --body-file <file>`                                  | Reviews a green pull request, merges it and finishes its branch                                       |
+| `vk gh:pr:dependabot`                                                           | Lists, merges or closes the pull requests of Dependabot                                               |
+| `vk gh:run:watch`, `gh:run:logs`, `gh:run:rerun`                                | Workflow runs                                                                                         |
+| `vk gh:release:status v1.2.0`                                                   | The workflow run and GitHub Release of a tag                                                          |
+| `vk gh:label:sync`                                                              | Creates and updates the labels in `.github/labels.json`                                               |
+| `vk npm:deps:add`, `remove`, `update`, `outdated`                               | Dependencies                                                                                          |
+| `vk npm:pack:smoke`                                                             | Checks the files of the package without publishing it                                                 |
+| `vk npm:publish:local`, `npm:trust`, `npm:release`, `npm:deprecate:reservation` | Reserves the name, sets up Trusted Publishing, publishes, and deprecates the placeholder              |
 
-Every development script is ESM (`.mjs`). Git hooks stay in `.husky`. Call package scripts with `npm run`.
+Do not run `npm:publish:local`, `npm:trust` or `npm:release` unless a maintainer asked you to. Trusted Publishing is bound to `.github/workflows/release.yml`. A fix for an old line gets a tag such as `line-v1`, so `latest` stays on the highest version.
+
+Hooks and GitHub Actions use the same commands. CI does not publish.
+
+## 📁 Config and scripts
 
 ```text
-.devenv/prepare.mjs          npm prepare lifecycle (tool setups)
-.devenv/setup.mjs            After clone: probes, clean-install, check
-.devenv/lib/                 Shared helpers (tool-lib, repo-root)
-.devenv/tools/               Machine runtimes: git, git-flow, gh, node, npm
-.devenv/deps/                Repo commands: tsc, prettier, eslint, vitest, husky, …
-.devenv/utils/clean.mjs      Shared path cleaner
+.vishwakarma/vk.json   The config of vk: tasks, hooks and runtimes
+scripts/lib/           Shared helpers of the scripts below
+scripts/layout/        layout:check
+scripts/typedoc/       typedoc:build, and the patch for minimatch 11
+scripts/cli/           cli:export
 ```
 
-`tools/` holds runtimes a machine needs. `deps/` holds repo commands such as tsc and prettier. Scripts under `.devenv/tools/**` export functions for import and also run as CLIs. Root `prepare.mjs` / `setup.mjs` orchestrate multi-tool flows. Under `tools/gh/`, use `auth/` (mirrors `gh auth` subcommands), `label/`, `issue/`, `pr/`, plus `setup.mjs` and `isInstalled.mjs`. Under `tools/npm/`, use `auth/` (whoami/login/logout), `publish/` (local/worker/release/deprecate-reservation/trust), plus `setup.mjs` — no `isInstalled` (npm ships with Node). Under `tools/git-flow/`, use `init.mjs`, `setup.mjs`, `isInstalled.mjs`, per-type `start` / `publish` / `finish`, and `utils/` (`command`, `edit-draft`, `issue-gate`, `labels`, `start-gates`, `publish-flow`, `finish-merged`, `dev-links`, plus `utils/gates/<fn>.mjs` one boolean gate per file). Changeset CLIs stay under `deps/changeset/`. **Start** picks/creates the issue on a clean synced base and links the topic branch in Development. **Publish** guides pending Changesets when needed, pushes, picks/creates the PR (assignees + Development PR link). **Finish** resolves the PR, checks CI + approval, merges, closes the issue if still open, then cleans up and verifies remote delete (never local `git flow finish`).
+`scripts/` holds only what `vk` does not have. `vk config validate` checks the config, and `vk run` lists its tasks. To change what `check` or a hook runs, edit `tasks` or `hooks` in it.
 
 ## 🐶 Prepare lifecycle
 
-**Entry point:** `npm run prepare` (also runs automatically after `npm clean-install` / `npm install`)
+`npm run prepare` also runs by itself after `npm clean-install` and `npm install`:
 
-**Implementation:** `.devenv/prepare.mjs`
+1. `husky` installs the hooks in `.husky/`.
+2. `vk git:setup` sets the local `commit.template`.
+3. The TypeDoc patch for minimatch 11 goes in.
 
-Order:
-
-1. `husky:prepare` — install hooks under `.husky/`
-2. `git:setup` — fail if `git` is missing; set local `commit.template`
-3. `node:setup` — soft-check Node vs `.nvmrc` (else `engines.node`; does not fail prepare)
-4. `gh:setup` — ensure `gh` auth, then exclusive label sync (skips in CI as needed)
-5. `npm:setup` — skip in CI; `npm whoami` / `npm login` on a TTY when logged out (not `npm:trust`)
-6. `gf:setup` — soft-skip if Git Flow AVH is missing; else ensure init for `main`/`develop`
-
-Idempotent. Does not run `npm clean-install`, `check`, or Trusted Publishing.
+It never signs in to anything and changes nothing on GitHub or npm.
 
 ## 🚀 Setup (after clone)
 
-**Entry point:** `npm run setup`
-
-**Implementation:** `.devenv/setup.mjs`
-
-Order:
-
-1. Git installed check — fail if `git` is missing
-2. Node installed check — fail if Node is missing or major mismatches `.nvmrc`
-3. `npm clean-install` — runs `prepare`
-4. `npm run check` — CI gate
+`npm run setup` runs `npm clean-install`, then `npm run check`. When a tool is missing, `vk doctor` says how to fix it.
 
 ## 💬 Commit messages
 
@@ -243,14 +185,13 @@ The command should print `.github/COMMIT_TEMPLATE/commit.txt`. Lines in that fil
 
 ## 🪝 Husky hooks
 
-Hooks install through `prepare` (via `npm clean-install` or `npm run prepare`). They only call `npm run`.
+Hooks install through `prepare`. `vk` runs the commands under `hooks` in `.vishwakarma/vk.json`.
 
-| Hook          | What it runs                                      |
-| ------------- | ------------------------------------------------- |
-| `pre-commit`  | `lint-staged`, then `check`                       |
-| `commit-msg`  | `commitlint -- --edit` on the message file        |
-| `pre-push`    | `check`                                           |
-| `post-commit` | Local success log (short SHA and package version) |
+| Hook         | What it runs                                                            |
+| ------------ | ----------------------------------------------------------------------- |
+| `pre-commit` | Refuses a commit on `main` or `develop`, then `lint-staged` and `check` |
+| `commit-msg` | `commitlint` on the message                                             |
+| `pre-push`   | Refuses a push to `main` or `develop`, then `check`                     |
 
 Skip every hook for a single command:
 
@@ -290,18 +231,18 @@ The template applies the type label. Do not also invent a label name.
 6. Maintainers apply Status, Priority, and Git Flow labels. Contributors do not need to set those.
 7. `good first issue` and `help wanted` are the exact names GitHub's Contribute and help-wanted views read (no emoji prefix). Dependabot applies `🔗 Dependencies`, opens branches under `dependabot/`, and targets **`develop`** (never `main`) so bumps follow Git Flow into a normal release. The `target-branch: "develop"` setting must live on **`main`** (Dependabot reads the default branch only); change it on `develop` first, then promote via **`release/*` → `main`** (or hotfix)—never a `develop` → `main` sync.
 
-The full set lives in `.github/labels.json`. `npm run gh:label:sync` is exclusive: it upserts that catalog and deletes any remote label not listed.
+The full set lives in `.github/labels.json`. `vk gh:label:sync` creates and updates those labels, and keeps labels that are not in the file.
 
 ## 🔀 Open a pull request
 
-Add a pending Changeset (`npm run changeset:add`), then run the matching **publish** script (for example `npm run gf:feature:publish`). That pushes the branch, picks an existing open PR or seeds `.git/PR_EDITMSG` (with `Closes #N` from the branch name or `.git/CURRENT_ISSUE`), opens your editor, prompts assignees on a TTY, links Development via GraphQL, and refuses create when **Summary** is still empty. Non-interactive shells use `--body-file <path>` (no assignee prompt). **Finish** then handles CI, approval, merge, explicit issue close (for non-default bases), and verified remote cleanup. Fill these sections:
+Add a changeset (`vk changeset:add`), then run the matching **publish** command, for example `vk gf:feature:publish --title "✨ FR: Add login" --body-file .git/pr-body.md`. It pushes the branch and opens the pull request, which closes the issue of the branch. A change to docs or chores only can go without a changeset: `--allow-no-changeset`. Fill these sections:
 
 1. **Summary.** Why the change is needed (required; HTML comments alone do not count).
-2. **Linked issues.** Keep `Closes #123` for default-branch merges (release/hotfix into `main`). Feature/bugfix into `develop` also get a Development link from publish; finish closes the issue if GitHub did not.
+2. **Linked issues.** Keep `Closes #123`. GitHub closes issues only from the default branch, so `finish` closes the issue of a change that goes into `develop`.
 3. **Test plan.** Commands you ran. Code changes should include `npm run check`.
 4. **Checklist.** Conventional Commits, public contract notes, and docs.
 
-Wait for the `ci` workflow. It runs `npm run check` on the pull request. After merge + approval, run the matching **finish** script. Full procedures for each Git Flow type are in [HOW-TO.md](HOW-TO.md).
+Wait for the `ci` workflow. It runs `npm run check` on the pull request. After the merge, run the matching **finish** command. Full procedures for each Git Flow type are in [HOW-TO.md](HOW-TO.md).
 
 ## ✅ Required check
 
