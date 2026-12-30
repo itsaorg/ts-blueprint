@@ -19,6 +19,7 @@
 #### 🔧 Changed
 
 - 🌿 Git, Git Flow, GitHub, npm and changeset commands run as `vk <command>`, or `npm run vk -- <command>`
+- 📁 The few scripts that `vk` does not have moved from `.devenv/` to `scripts/`
 - 🐶 An install no longer signs in to GitHub or npm, and no longer syncs labels
 - 🏷️ `vk gh:label:sync` keeps labels that are not in `labels.json`; the old script deleted them
 

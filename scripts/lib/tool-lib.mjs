@@ -3,13 +3,13 @@
 /** ==============================================================
  * 🧰 Tool library
  * ---------------------------------------------------------------
- * Shared helpers for every package-agnostic `.devenv` script:
+ * Shared helpers for the scripts of this repo:
  * boxed emoji logs, repo-root discovery, `package.json` identity,
  * shell / npm runners, TTY yes/no prompts, and npm/GitHub helpers.
  * Import from sibling tools — do not duplicate logging here.
  *
  * HOW TO RUN:
- *   node .devenv/lib/tool-lib.mjs
+ *   node scripts/lib/tool-lib.mjs
  *   (most callers `import { … } from "../lib/tool-lib.mjs"`)
  *
  * ---------------------------------------------------------------
@@ -19,7 +19,7 @@
  * ============================================================== */
 
 /**
- * Shared helpers for package-agnostic `.devenv` tool scripts.
+ * Shared helpers for the scripts of this repo.
  *
  * 💡 Boxed emoji logging, repo identity, command runners, and TTY prompts.
  * Safe to copy into any repo. The root is the nearest parent with `package.json`.

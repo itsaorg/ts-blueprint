@@ -17,7 +17,7 @@ import {
   DEFAULT_RESERVATION_VERSIONS,
   deprecateReason,
   reservationVersions,
-} from "../../.devenv/tools/npm/publish/deprecate-reservation.mjs";
+} from "../../scripts/npm/deprecate-reservation.mjs";
 
 describe("npm:deprecate:reservation reservationVersions", () => {
   it("defaults to 0.0.0 and 0.0.0-stage", () => {

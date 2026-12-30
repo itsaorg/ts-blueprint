@@ -10,7 +10,7 @@
  *
  * HOW TO RUN:
  *   npm run layout:check
- *   node .devenv/deps/layout/check.mjs
+ *   node scripts/layout/check.mjs
  *
  * ---------------------------------------------------------------
  * Copyright 2025-2026 © Astitv Singh <https://github.com/astitvsingh>.
@@ -37,7 +37,7 @@ import {
   logOk,
   readPackageIdentity,
   repoRoot,
-} from "../../lib/tool-lib.mjs";
+} from "../lib/tool-lib.mjs";
 
 const principals = /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|enum|type)\s+/gm;
 

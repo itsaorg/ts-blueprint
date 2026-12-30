@@ -38,7 +38,7 @@ import {
   logSkip,
   readPackageIdentity,
   repoRoot,
-} from "../../lib/tool-lib.mjs";
+} from "../lib/tool-lib.mjs";
 
 const args = forwardedArgs();
 const targetArg = args.find((arg) => !arg.startsWith("--"));

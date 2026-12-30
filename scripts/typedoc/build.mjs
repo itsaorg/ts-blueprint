@@ -10,7 +10,7 @@
  *
  * HOW TO RUN:
  *   npm run typedoc:build
- *   node .devenv/deps/typedoc/build.mjs
+ *   node scripts/typedoc/build.mjs
  *
  * ---------------------------------------------------------------
  * Copyright 2025-2026 © Astitv Singh <https://github.com/astitvsingh>.
@@ -30,7 +30,7 @@
 
 import { copyFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { forwardedArgs, logGo, logOk, repoRoot, runTool } from "../../lib/tool-lib.mjs";
+import { forwardedArgs, logGo, logOk, repoRoot, runTool } from "../lib/tool-lib.mjs";
 import { applyTypedocMinimatch11Patch } from "./apply-minimatch11-patch.mjs";
 
 logGo("typedoc minimatch 11 patch");

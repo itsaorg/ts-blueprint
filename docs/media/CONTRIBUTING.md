@@ -9,7 +9,7 @@
   - [🌱 Start a branch](#-start-a-branch)
   - [🧪 Scripts](#-scripts)
   - [🛠️ vk commands](#️-vk-commands)
-  - [📁 `.devenv` layout](#-devenv-layout)
+  - [📁 Config and scripts](#-config-and-scripts)
   - [🐶 Prepare lifecycle](#-prepare-lifecycle)
   - [🚀 Setup (after clone)](#-setup-after-clone)
   - [💬 Commit messages](#-commit-messages)
@@ -132,19 +132,19 @@ Do not run `npm:publish:local`, `npm:trust` or `npm:release` unless a maintainer
 
 Hooks and GitHub Actions use the same commands. CI does not publish.
 
-## 📁 `.devenv` layout
+## 📁 Config and scripts
 
 ```text
-.devenv/devenv.json          The config of vk: tasks, hooks and runtimes
-.devenv/prepare.mjs          Runs after an install: commit template and TypeDoc patch
-.devenv/lib/                 Shared helpers of the scripts below
-.devenv/deps/layout/         layout:check
-.devenv/deps/typedoc/        typedoc:build, and the patch for minimatch 11
-.devenv/tools/cli/           cli:export
-.devenv/tools/npm/publish/   npm:deprecate:reservation
+.devenv/devenv.json   The config of vk: tasks, hooks and runtimes
+scripts/prepare.mjs   Runs after an install: commit template and TypeDoc patch
+scripts/lib/          Shared helpers of the scripts below
+scripts/layout/       layout:check
+scripts/typedoc/      typedoc:build, and the patch for minimatch 11
+scripts/cli/          cli:export
+scripts/npm/          npm:deprecate:reservation
 ```
 
-Only scripts that `vk` does not have stay here. `vk config validate` checks `devenv.json`, and `vk run` lists its tasks. To change what `check` or a hook runs, edit `tasks` or `hooks` in that file.
+`scripts/` holds only what `vk` does not have. `vk config validate` checks the config, and `vk run` lists its tasks. To change what `check` or a hook runs, edit `tasks` or `hooks` in it.
 
 ## 🐶 Prepare lifecycle
 

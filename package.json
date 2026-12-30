@@ -52,7 +52,7 @@
     }
   },
   "scripts": {
-    "prepare": "husky && node .devenv/prepare.mjs",
+    "prepare": "husky && node scripts/prepare.mjs",
     "setup": "npm clean-install && npm run check",
     "vk": "vk",
     "check": "vk check",
@@ -67,7 +67,7 @@
     "prettier:write": "prettier --config configs/.prettierrc.json --ignore-path configs/prettierignore --write .",
     "eslint:lint": "eslint . --config configs/eslint.config.js",
     "eslint:fix": "eslint . --config configs/eslint.config.js --fix",
-    "layout:check": "node .devenv/deps/layout/check.mjs",
+    "layout:check": "node scripts/layout/check.mjs",
     "vitest": "vitest --config configs/vitest.config.ts",
     "vitest:run": "vitest --config configs/vitest.config.ts --run",
     "vitest:verbose": "vitest --config configs/vitest.config.ts --run --reporter=verbose",
@@ -78,9 +78,9 @@
     "clean:coverage": "vk clean coverage",
     "clean:modules": "vk clean node_modules",
     "clean:all": "vk clean dist coverage node_modules",
-    "typedoc:build": "node .devenv/deps/typedoc/build.mjs",
-    "cli:export": "node .devenv/tools/cli/export.mjs",
-    "npm:deprecate:reservation": "node .devenv/tools/npm/publish/deprecate-reservation.mjs",
+    "typedoc:build": "node scripts/typedoc/build.mjs",
+    "cli:export": "node scripts/cli/export.mjs",
+    "npm:deprecate:reservation": "node scripts/npm/deprecate-reservation.mjs",
     "prepublishOnly": "npm run tsc:build"
   },
   "devDependencies": {

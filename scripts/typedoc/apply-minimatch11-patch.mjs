@@ -9,7 +9,7 @@
  * Remove when TypeDoc supports minimatch 11 natively.
  *
  * HOW TO RUN:
- *   node .devenv/deps/typedoc/apply-minimatch11-patch.mjs
+ *   node scripts/typedoc/apply-minimatch11-patch.mjs
  *   (also invoked from typedoc:build and prepare)
  *
  * ---------------------------------------------------------------
@@ -27,7 +27,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { logInfo, logOk, logSkip, repoRoot } from "../../lib/tool-lib.mjs";
+import { logInfo, logOk, logSkip, repoRoot } from "../lib/tool-lib.mjs";
 
 const TARGET = path.join(repoRoot, "node_modules", "typedoc", "dist", "node-utils.js");
 

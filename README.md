@@ -108,7 +108,8 @@ The init CLI does most of this for you, so it is the shorter path.
 src/                Your library code (the package entry is dist/)
 tests/              Unit and consumer tests (Vitest)
 configs/            ESLint, Prettier, Vitest, TypeDoc and tsconfig pieces
-.devenv/            devenv.json, the config of vk, and a few scripts of this template
+.devenv/            devenv.json, the config of vk
+scripts/            The few scripts of this template that vk does not have
 .github/            CI and release workflows, issue forms, PR template, labels
 .husky/             Git hooks: guard main and develop, format, lint and run the full gate
 .changeset/         Changesets for versioning

@@ -15,7 +15,7 @@
  *   npm run npm:deprecate:reservation
  *   npm run npm:deprecate:reservation -- 0.0.0 0.0.0-stage
  *   npm run npm:deprecate:reservation -- 0.0.0 -y
- *   node .devenv/tools/npm/publish/deprecate-reservation.mjs
+ *   node scripts/npm/deprecate-reservation.mjs
  *
  * ---------------------------------------------------------------
  * Copyright 2025-2026 © Astitv Singh <https://github.com/astitvsingh>.
@@ -52,7 +52,7 @@ import {
   readPublishedVersion,
   requireNpmWhoami,
   run,
-} from "../../../lib/tool-lib.mjs";
+} from "../lib/tool-lib.mjs";
 
 /** @type {string[]} Versions deprecated when none are named. */
 export const DEFAULT_RESERVATION_VERSIONS = ["0.0.0", "0.0.0-stage"];

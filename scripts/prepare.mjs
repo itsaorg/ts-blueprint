@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
-import { applyTypedocMinimatch11Patch } from "./deps/typedoc/apply-minimatch11-patch.mjs";
+import { applyTypedocMinimatch11Patch } from "./typedoc/apply-minimatch11-patch.mjs";
 import { logSkip, run } from "./lib/tool-lib.mjs";
 
 let inGit = true;
