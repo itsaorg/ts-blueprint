@@ -6,7 +6,7 @@
  *   - a missing file is created;
  *   - a file that already matches is left alone (unchanged);
  *   - a file the user changed is kept, unless `force` is set;
- *   - `package.json` and `package-lock.json` get the identity;
+ *   - `package.json`, `package-lock.json` and `devenv.json` get the identity;
  *   - a dry run reports the same plan and writes nothing.
  *
  * HOW TO RUN:
@@ -20,12 +20,15 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { applyIdentity, applyLockIdentity } from "./package-json.js";
+import { applyDevenvIdentity, applyIdentity, applyLockIdentity } from "./package-json.js";
 import { isRemoved, overlayPrefixes } from "./options.js";
 import { listOverlayFiles, listTemplateFiles } from "./template-files.js";
 import type { FileOutcome } from "./types/file-outcome.js";
 import type { ScaffoldEntry } from "./types/scaffold-entry.js";
 import type { ScaffoldOptions } from "./types/scaffold-options.js";
+
+/** The config of `vk`, which holds the name of the repo. */
+const DEVENV_CONFIG = ".devenv/devenv.json";
 
 /**
  * Writes a file, creating its folder, unless this is a dry run.
@@ -74,13 +77,23 @@ function identityFile(
 /**
  * Handles one ordinary template file.
  *
+ * @param relative - Path in the project, `/`-separated.
  * @param source - Template file path.
  * @param target - Project file path.
  * @param options - Scaffold options.
  * @returns The outcome.
  */
-function plainFile(source: string, target: string, options: ScaffoldOptions): FileOutcome {
-  const data = readFileSync(source);
+function plainFile(
+  relative: string,
+  source: string,
+  target: string,
+  options: ScaffoldOptions,
+): FileOutcome {
+  const raw = readFileSync(source);
+  const data =
+    relative === DEVENV_CONFIG
+      ? Buffer.from(applyDevenvIdentity(raw.toString("utf8"), options.identity))
+      : raw;
   if (!existsSync(target)) {
     write(target, data, options.dryRun);
     return "created";
@@ -130,7 +143,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldEntry[] {
     const outcome =
       relative === "package.json" || relative === "package-lock.json"
         ? identityFile(relative, source, target, options)
-        : plainFile(source, target, options);
+        : plainFile(relative, source, target, options);
     entries.push({ path: relative, outcome });
   }
   const changelog = path.join(options.targetDir, "CHANGELOG.md");

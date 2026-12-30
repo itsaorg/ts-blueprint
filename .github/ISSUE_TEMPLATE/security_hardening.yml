@@ -6,7 +6,7 @@
 #    starts with its own emoji and the intro lists them as a table of contents.
 # ▶️ Example: the title becomes "🛡️ SEC: add login".
 # ⚠️ Branch for this issue: feature/<issue>-<slug>, kebab-case, at most 50
-#    characters, without the title prefix (npm run gf:feature:start).
+#    characters, without the title prefix (vk gf:feature:start).
 # =============================================================================
 
 # 🏷️ name: chooser card title

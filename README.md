@@ -6,7 +6,7 @@
 [![Node](https://img.shields.io/badge/node-26-brightgreen.svg)](https://nodejs.org/)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-0A66C2.svg)](https://itsaorg.github.io/ts-blueprint/)
 
-A TypeScript library template with everything a new package needs on day one: strict TypeScript on Node.js 26, ESLint, Prettier, Vitest, TypeDoc, Husky hooks, Changesets, Git Flow scripts, CI, and an npm release workflow with provenance. One command scaffolds a new project from it.
+A TypeScript library template with everything a new package needs on day one: strict TypeScript on Node.js 26, ESLint, Prettier, Vitest, TypeDoc, Husky hooks, Changesets, Git Flow with [`vk`](https://github.com/itsaorg/vishwakarma), CI, and an npm release workflow with provenance. One command scaffolds a new project from it.
 
 ## 🗂️ Table Of Contents
 
@@ -29,9 +29,8 @@ A TypeScript library template with everything a new package needs on day one: st
 - Node.js 26 (`.nvmrc` pins the major)
 - npm, which ships with Node.js
 - Git
-- Git Flow AVH, if you want the branch scripts (`npm run gf:*`). Install it from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation) and check it with `git flow version`.
 
-On Windows, use Git Bash.
+`vk` comes with the project, so there is nothing else to install.
 
 ## 🚀 Quick start
 
@@ -109,45 +108,46 @@ The init CLI does most of this for you, so it is the shorter path.
 src/                Your library code (the package entry is dist/)
 tests/              Unit and consumer tests (Vitest)
 configs/            ESLint, Prettier, Vitest, TypeDoc and tsconfig pieces
-.devenv/            The scripts behind every npm run command
+.devenv/            devenv.json, the config of vk, and a few scripts of this template
 .github/            CI and release workflows, issue forms, PR template, labels
-.husky/             Git hooks: format and lint on commit, the full gate on push
+.husky/             Git hooks: guard main and develop, format, lint and run the full gate
 .changeset/         Changesets for versioning
 docs/               TypeDoc site for GitHub Pages
 ```
 
 ## ⌨️ Everyday commands
 
-| Command                      | What it does                                         |
-| ---------------------------- | ---------------------------------------------------- |
-| `npm run setup`              | Checks Git and Node.js, installs, then runs `check`  |
-| `npm run check`              | The full gate: typecheck, format, lint, tests, build |
-| `npm run vitest:run`         | Runs the tests                                       |
-| `npm run prettier:write`     | Formats the code                                     |
-| `npm run gf:feature:start`   | Starts a feature branch from an issue                |
-| `npm run changeset:add`      | Records a change for the next version                |
-| `npm run gf:feature:publish` | Opens the pull request                               |
-| `npm run gf:feature:finish`  | Merges it and cleans up                              |
-| `npm run docify:typedoc`     | Rebuilds the API docs in `docs/`                     |
+| Command                            | What it does                                                 |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `npm run setup`                    | Installs, then runs `check`                                  |
+| `npm run check`                    | The full gate: typecheck, format, lint, layout, tests, build |
+| `npm run vitest:run`               | Runs the tests                                               |
+| `npm run prettier:write`           | Formats the code                                             |
+| `npm run typedoc:build`            | Rebuilds the API docs in `docs/`                             |
+| `vk gf:feature:start 12-add-login` | Starts a feature branch for issue 12                         |
+| `vk changeset:add`                 | Records a change for the next version                        |
+| `vk gf:feature:publish`            | Pushes the branch and opens the pull request                 |
+| `vk gf:feature:finish`             | Cleans up after the merge                                    |
+| `vk doctor`                        | Checks the machine, with a fix for each problem              |
 
-Every tool runs through `npm run`, so you never need a global TypeScript, ESLint or Vitest. Your project's `.github/CONTRIBUTING.md` lists every script and the full branch and release flow.
+Every tool comes with the project, so you never need a global TypeScript, ESLint or Vitest. For a plain `vk`, install it once with `npm install --global @itsaorg/vishwakarma`: it hands over to the version your project pins. Without that, run `npm run vk -- <command>`. Your project's `.github/CONTRIBUTING.md` lists every command and the full branch and release flow.
 
 ## 🚢 Publishing your package
 
-1. Reserve the npm name once from your machine: `npm run npm:publish:local`. It publishes a `0.0.0` placeholder.
-2. Link npm Trusted Publishing to your repo's release workflow: `npm run npm:trust`.
-3. Release through Git Flow: `npm run gf:release:start -- <version>`, `npm run changeset:version`, `npm run gf:release:publish`, `npm run gf:release:finish`, then `npm run git:tag:version -- --push`. The `v*` tag publishes to npm with provenance and creates the GitHub Release.
+1. Reserve the npm name once from your machine: `vk npm:publish:local`. It publishes a `0.0.0` placeholder.
+2. Link npm Trusted Publishing to your repo's release workflow: `vk npm:trust`.
+3. Release through Git Flow: `vk gf:release:start <version>`, `vk changeset:version`, `vk git:commit`, `vk gf:release:publish`, and `vk gf:release:finish` after the merge. On `main`, `vk git:tag:version --push` pushes the `v*` tag, which publishes to npm with provenance and creates the GitHub Release. `vk gf:release:backmerge` brings `main` back into `develop`.
 4. Mark the placeholder as deprecated: `npm run npm:deprecate:reservation`.
 
 ## ⚙️ GitHub settings for your new repo
 
 These live in GitHub, not in git:
 
-- [ ] Protect `main` and `develop`, with the `ci` check required
+- [ ] Protect `main` and `develop` with `vk gh:org:ruleset`, and require the `ci` check
 - [ ] Turn on GitHub Pages from `/docs` on `main`, if you want the API docs online
 - [ ] Set the description, topics and homepage
 - [ ] Turn on Discussions, if you want the discussion forms
-- [ ] Sync the labels: `npm run gh:label:sync`
+- [ ] Sync the labels: `vk gh:label:sync`
 
 ## 🙋 Help
 

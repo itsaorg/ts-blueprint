@@ -34,7 +34,6 @@
 
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import readline from "node:readline/promises";
@@ -70,23 +69,6 @@ export function findRepoRoot(startDir) {
  * @type {string}
  */
 export const repoRoot = findRepoRoot(path.dirname(fileURLToPath(import.meta.url)));
-
-/**
- * Reads `publishConfig.access` from the root `package.json` (default `public`).
- *
- * @returns {"public" | "restricted"} The npm access level for `npm publish --access`.
- * @throws {Error} When the value is neither `public` nor `restricted`.
- */
-export function readPublishAccess() {
-  const pkg = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf8"));
-  const access = pkg.publishConfig?.access ?? "public";
-  if (access !== "public" && access !== "restricted") {
-    throw new Error(
-      `package.json publishConfig.access must be public or restricted, got ${access}`,
-    );
-  }
-  return access;
-}
 
 /**
  * @typedef {object} PackageIdentity
@@ -179,16 +161,6 @@ export function logSkip(message) {
  */
 export function logError(message) {
   console.error(`❌ ${message}`);
-}
-
-/**
- * Logs a prompt / question line.
- *
- * @param {string} message - Message body.
- * @returns {void}
- */
-export function logAsk(message) {
-  console.log(`❓ ${message}`);
 }
 
 /**
@@ -333,27 +305,6 @@ export function runTool(options) {
 }
 
 /**
- * Runs an npm package script (for orchestration like `check` / `tsc:build`).
- *
- * @param {string} script - Script name (e.g. `vitest:run`).
- * @param {string[]} [args] - Extra args after `--`.
- * @returns {number} Exit code.
- */
-export function runNpmScript(script, args = []) {
-  const { name, version } = readPackageIdentity();
-  boxBanner(`▶️  npm run ${script} — ${name}@${version}`);
-  try {
-    const extra = args.map((arg) => JSON.stringify(arg)).join(" ");
-    run(`npm run ${JSON.stringify(script)}${extra ? ` -- ${extra}` : ""}`);
-    boxDone(`npm run ${script}`);
-    return 0;
-  } catch {
-    logError(`npm run ${script} failed`);
-    return 1;
-  }
-}
-
-/**
  * Whether stdin is an interactive TTY.
  *
  * @returns {boolean} True when prompts are allowed.
@@ -390,21 +341,6 @@ export async function askYesNo(label, defaultYes = false) {
  */
 export function hasYesFlag() {
   return process.argv.slice(2).some((arg) => arg === "-y" || arg === "--yes");
-}
-
-/**
- * Returns whether any version of the package name exists on the registry.
- *
- * @param {string} name - Package name.
- * @returns {boolean} True when visible on npm.
- */
-export function packageNameExistsOnRegistry(name) {
-  try {
-    run(`npm view "${name}" version`, { inherit: false });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -454,97 +390,4 @@ export function readPublishedVersion(name) {
   } catch {
     return null;
   }
-}
-
-/**
- * Sleeps for a number of milliseconds.
- *
- * @param {number} ms - Duration to wait.
- * @returns {Promise<void>}
- */
-export function sleep(ms) {
-  return delay(ms);
-}
-
-/**
- * Polls the registry until the package name appears or the timeout elapses.
- *
- * @param {string} name - Package name.
- * @param {{ timeoutMs?: number, intervalMs?: number }} [options] - Poll options.
- * @returns {Promise<string | null>} Version or null.
- */
-export async function waitForPackageNameOnRegistry(name, options = {}) {
-  const timeoutMs = options.timeoutMs ?? 300_000;
-  const intervalMs = options.intervalMs ?? 10_000;
-  const started = Date.now();
-  let attempt = 0;
-
-  logInfo(
-    `Waiting up to ${Math.round(timeoutMs / 1000)}s for npm to show ${name} (poll every ${Math.round(intervalMs / 1000)}s)…`,
-  );
-
-  while (Date.now() - started < timeoutMs) {
-    attempt += 1;
-    const version = readPublishedVersion(name);
-    if (version) {
-      logOk(
-        `Registry shows ${name}@${version} after ~${Math.round((Date.now() - started) / 1000)}s (${attempt} poll(s)).`,
-      );
-      return version;
-    }
-    const elapsed = Math.round((Date.now() - started) / 1000);
-    const remaining = Math.max(0, Math.round((timeoutMs - (Date.now() - started)) / 1000));
-    logInfo(`Poll #${attempt}: not visible yet (elapsed ${elapsed}s, ~${remaining}s left).`);
-    const slice = Math.min(intervalMs, timeoutMs - (Date.now() - started));
-    if (slice <= 0) {
-      break;
-    }
-    await sleep(slice);
-  }
-
-  const finalVersion = readPublishedVersion(name);
-  if (finalVersion) {
-    logOk(`Registry shows ${name}@${finalVersion} on final check.`);
-    return finalVersion;
-  }
-  logError(`Timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${name} on npm.`);
-  return null;
-}
-
-/**
- * Parses `owner/repo` from a git remote URL.
- *
- * @param {string} remoteUrl - Origin URL.
- * @returns {string | null} owner/repo or null.
- */
-export function parseGithubOwnerRepo(remoteUrl) {
-  const trimmed = remoteUrl.trim().replace(/\.git$/i, "");
-  const ssh = trimmed.match(/^git@github\.com:([^/]+)\/(.+)$/i);
-  if (ssh) {
-    return `${ssh[1]}/${ssh[2]}`;
-  }
-  const https = trimmed.match(/^https?:\/\/github\.com\/([^/]+)\/(.+)$/i);
-  if (https) {
-    return `${https[1]}/${https[2]}`;
-  }
-  return null;
-}
-
-/**
- * Resolves `owner/repo` from the local `origin` remote.
- *
- * @returns {string} GitHub owner/repo.
- */
-export function requireGithubOwnerRepo() {
-  let remoteUrl;
-  try {
-    remoteUrl = run("git remote get-url origin", { inherit: false });
-  } catch {
-    throw new Error("git remote get-url origin failed. Set origin to the GitHub repo first.");
-  }
-  const ownerRepo = parseGithubOwnerRepo(remoteUrl);
-  if (!ownerRepo) {
-    throw new Error(`Could not parse GitHub owner/repo from origin: ${remoteUrl}`);
-  }
-  return ownerRepo;
 }

@@ -5,8 +5,8 @@
  * ---------------------------------------------------------------
  * Generates API documentation with TypeDoc (`configs/typedoc.json`),
  * then copies selected community guides from `.github/` into
- * `docs/media/` so the site can link them. Prefer `docify:typedoc`
- * when you also want a clean `docs/` wipe first.
+ * `docs/media/` so the site can link them. TypeDoc empties `docs/`
+ * first.
  *
  * HOW TO RUN:
  *   npm run typedoc:build

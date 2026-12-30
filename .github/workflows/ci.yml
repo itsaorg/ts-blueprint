@@ -32,7 +32,9 @@ jobs:
       - uses: actions/checkout@v7
       # 🧰 setup: Node from .nvmrc + npm clean-install
       - uses: ./.github/actions/setup
-      # ✅ check: full CI gate via package.scripts → .devenv
+      # ✅ check: full CI gate via vk check, with the steps in .devenv/devenv.json
       - run: npm run check
+      # 🔎 config: .devenv/devenv.json must match the schema of vk
+      - run: npm run vk -- config validate --json
       # 📦 pack smoke: dry-run tarball must include dist/ (prepublish shape)
-      - run: npm run npm:pack:smoke
+      - run: npm run vk -- npm:pack:smoke

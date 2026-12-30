@@ -1,8 +1,8 @@
 /** ==============================================================
  * 🧪 npm reservation tests
  * ---------------------------------------------------------------
- * Hermetic tests for the argument parsing of `npm:publish:local`
- * and `npm:deprecate:reservation`. Nothing here calls npm.
+ * Hermetic tests for the argument parsing of
+ * `npm:deprecate:reservation`. Nothing here calls npm.
  *
  * HOW TO RUN:
  *   npm run vitest:run
@@ -18,23 +18,6 @@ import {
   deprecateReason,
   reservationVersions,
 } from "../../.devenv/tools/npm/publish/deprecate-reservation.mjs";
-import { RESERVATION_VERSION, reservationVersion } from "../../.devenv/tools/npm/publish/local.mjs";
-
-describe("npm:publish:local reservationVersion", () => {
-  it("uses 0.0.0 whatever package.json says", () => {
-    expect(RESERVATION_VERSION).toBe("0.0.0");
-    expect(reservationVersion([])).toBe("0.0.0");
-  });
-
-  it("takes a 0.0.0 prerelease from --version", () => {
-    expect(reservationVersion(["--version", "0.0.0-stage"])).toBe("0.0.0-stage");
-    expect(reservationVersion(["--version=0.0.0-stage"])).toBe("0.0.0-stage");
-  });
-
-  it("refuses a real version, so the release keeps it", () => {
-    expect(() => reservationVersion(["--version", "0.2.0"])).toThrow(/0\.0\.0/);
-  });
-});
 
 describe("npm:deprecate:reservation reservationVersions", () => {
   it("defaults to 0.0.0 and 0.0.0-stage", () => {

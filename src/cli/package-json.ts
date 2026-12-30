@@ -5,8 +5,9 @@
  * `package-lock.json`: name, description, version 0.0.0, author
  * and the GitHub links. It drops the template's own `bin` and
  * funding. A template whose package.json has `"blueprint": { "private": true }`
- * (a service template) gives a private project with no publishConfig. Applying it twice gives the same text, which keeps the
- * init CLI idempotent.
+ * (a service template) gives a private project with no publishConfig.
+ * `devenv.json` gets the name of the repo. Applying it twice gives the
+ * same text, which keeps the init CLI idempotent.
  *
  * HOW TO RUN:
  *   import { applyIdentity, applyLockIdentity } from "./package-json.js";
@@ -137,4 +138,24 @@ export function applyLockIdentity(text: string, identity: ProjectIdentity, isNew
     }
   }
   return `${JSON.stringify(json, null, 2)}\n`;
+}
+
+/**
+ * Applies the repo name to the text of `.devenv/devenv.json`, the config
+ * of `vk`. Only the first `name` changes, so the formatting stays.
+ *
+ * @param text - The template's `devenv.json` text.
+ * @param identity - The new project's identity.
+ * @returns The text with the name of the new repo.
+ *
+ * @example
+ * ```ts
+ * applyDevenvIdentity('{ "name": "ts-blueprint" }', identity);
+ * // '{ "name": "my-lib" }'
+ * ```
+ */
+export function applyDevenvIdentity(text: string, identity: ProjectIdentity): string {
+  parseObject(text, "devenv.json");
+  const { name } = splitRepo(identity.repo);
+  return text.replace(/"name":\s*"[^"]*"/, () => `"name": ${JSON.stringify(name)}`);
 }
