@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/itsaorg/vishwakarma/main/schema/vk.schema.json",
+  "name": "ts-blueprint",
+  "runtimes": {
+    "node": "26"
+  },
+  "tasks": {
+    "setup": ["npm run setup"],
+    "check": [
+      "npm run tsc:typecheck",
+      "npm run prettier:check",
+      "npm run eslint:lint",
+      "npm run layout:check",
+      "npm run vitest:run",
+      "npm run tsc:build"
+    ],
+    "build": ["npm run tsc:build"],
+    "test": ["npm run vitest:run"],
+    "dev": ["npm run vitest"]
+  },
+  "hooks": {
+    "pre-commit": ["npm run lint-staged", "npm run check"],
+    "commit-msg": ["npm run commitlint -- --edit"],
+    "pre-push": ["npm run check"]
+  }
+}

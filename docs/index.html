@@ -10,90 +10,119 @@
 <h1>@itsaorg/ts-blueprint</h1></div>
 <div class="tsd-panel tsd-typography"><h1 id="itsaorgts-blueprint" class="tsd-anchor-link">@itsaorg/ts-blueprint<a href="#itsaorgts-blueprint" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
 <p><a href="https://github.com/itsaorg/ts-blueprint/actions/workflows/ci.yml"><img src="https://github.com/itsaorg/ts-blueprint/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://www.npmjs.com/package/@itsaorg/ts-blueprint"><img src="https://img.shields.io/npm/v/@itsaorg/ts-blueprint.svg" alt="npm"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License"></a>
 <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-26-brightgreen.svg" alt="Node"></a>
 <a href="https://itsaorg.github.io/ts-blueprint/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-0A66C2.svg" alt="Docs"></a></p>
-<p>GitHub template for Itsa TypeScript libraries. Clone from this repository, rename the package identity, then start product code under <code>src/</code>.</p>
+<p>A TypeScript library template with everything a new package needs on day one: strict TypeScript on Node.js 26, ESLint, Prettier, Vitest, TypeDoc, Husky hooks, Changesets, Git Flow with <a href="https://github.com/itsaorg/vishwakarma"><code>vk</code></a>, CI, and an npm release workflow with provenance. One command scaffolds a new project from it.</p>
 <h2 id="🗂️-table-of-contents" class="tsd-anchor-link">🗂️ Table Of Contents<a href="#🗂️-table-of-contents" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ul>
 <li><a href="#itsaorgts-blueprint">@itsaorg/ts-blueprint</a>
 <ul>
 <li><a href="#%EF%B8%8F-table-of-contents">🗂️ Table Of Contents</a></li>
 <li><a href="#-requirements">📋 Requirements</a></li>
-<li><a href="#-quick-start-with-the-init-cli">🚀 Quick start with the init CLI</a></li>
-<li><a href="#%EF%B8%8F-use-this-template">🏗️ Use this template</a></li>
-<li><a href="#%EF%B8%8F-rename-checklist">✏️ Rename checklist</a></li>
-<li><a href="#%EF%B8%8F-operator--github-settings">⚙️ Operator / GitHub settings</a></li>
-<li><a href="#-readiness">✅ Readiness</a>
-<ul>
-<li><a href="#p2-backlog-later">P2 backlog (later)</a></li>
-</ul>
-</li>
-<li><a href="#%EF%B8%8F-layout">🗺️ Layout</a></li>
-<li><a href="#%EF%B8%8F-key-scripts">⌨️ Key scripts</a></li>
-<li><a href="#-links">🔗 Links</a></li>
+<li><a href="#-quick-start">🚀 Quick start</a></li>
+<li><a href="#-init-cli-options">🧰 Init CLI options</a></li>
+<li><a href="#%EF%B8%8F-or-use-it-as-a-github-template">🏗️ Or use it as a GitHub template</a></li>
+<li><a href="#-what-you-get">📦 What you get</a></li>
+<li><a href="#%EF%B8%8F-everyday-commands">⌨️ Everyday commands</a></li>
+<li><a href="#-publishing-your-package">🚢 Publishing your package</a></li>
+<li><a href="#%EF%B8%8F-github-settings-for-your-new-repo">⚙️ GitHub settings for your new repo</a></li>
+<li><a href="#-help">🙋 Help</a></li>
+<li><a href="#-contributing">🤝 Contributing</a></li>
+<li><a href="#-license">📄 License</a></li>
 </ul>
 </li>
 </ul>
 <h2 id="📋-requirements" class="tsd-anchor-link">📋 Requirements<a href="#📋-requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ul>
-<li>Node.js 26 (see <code>.nvmrc</code>; CI and <code>engines.node</code> are this major only)</li>
-<li>npm (ships with Node)</li>
+<li>Node.js 26 (<code>.nvmrc</code> pins the major)</li>
+<li>npm, which ships with Node.js</li>
 <li>Git</li>
-<li>Git Flow AVH, if you start topic branches with <code>git flow</code> or the <code>.devenv/tools/git-flow/*</code> helpers</li>
 </ul>
-<p>On Windows, use Git Bash. Install Node from <a href="https://nodejs.org/">nodejs.org</a>, nvm-windows, or fnm. Install Git Flow AVH from the <a href="https://github.com/petervanderdoes/gitflow-avh/wiki/Installation">AVH wiki</a>, then verify with <code>git flow version</code>. Prepare soft-skips init when AVH is missing; start/publish/finish helpers print the same install guide and exit.</p>
-<h2 id="🚀-quick-start-with-the-init-cli" class="tsd-anchor-link">🚀 Quick start with the init CLI<a href="#🚀-quick-start-with-the-init-cli" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>The fastest way to start a new project from this template is the init CLI. It asks a few questions, each with a default you can accept by pressing Enter:</p>
+<p><code>vk</code> comes with the project, so there is nothing else to install.</p>
+<h2 id="🚀-quick-start" class="tsd-anchor-link">🚀 Quick start<a href="#🚀-quick-start" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <pre><code class="bash"><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-2">@itsaorg/ts-blueprint</span><span class="hl-1"> </span><span class="hl-2">init</span><span class="hl-1"> </span><span class="hl-2">my-lib</span>
 </code><button type="button">Copy</button></pre>
 
+<p>The CLI asks for the folder, the npm package name, a description, the author and the GitHub <code>owner/repo</code>. Press Enter to accept each default. Then it:</p>
 <pre><code class="mermaid">flowchart LR
-    Q["❓ Questions<br/>folder, name, author, repo"] --> F["⬇️ Template at v&lt;version&gt;"]
-    F --> S["🏗️ Copy files<br/>skip matches, keep your edits"]
-    S --> P["📦 package.json<br/>gets your identity"]
-    P --> G["🌱 git init<br/>main + develop"]
+    Q["❓ Questions"] --> F["⬇️ Template at its version tag"]
+    F --> S["🏗️ Copy the files"]
+    S --> P["📦 package.json gets your identity"]
+    P --> G["🌱 git repo with main + develop"]
     G --> I["📥 npm run setup"]
 </code><button type="button">Copy</button></pre>
 
-<ul>
-<li><strong>Safe to run again.</strong> Files that already match are skipped, and files you changed are kept. <code>--force</code> replaces them. <code>--dry-run</code> shows the plan and writes nothing.</li>
-<li><strong>No questions.</strong> <code>--yes</code> takes every default. You can also pass the answers: <code>--name</code>, <code>--description</code>, <code>--author</code> and <code>--repo owner/name</code>.</li>
-<li><strong>Leave steps out.</strong> <code>--no-git</code> skips the git repo, and <code>--no-install</code> skips <code>npm run setup</code>.</li>
-<li><strong>What it copies.</strong> The template at the CLI's own version tag (<code>--ref</code> picks another), without the template's history, changesets, docs site or the CLI itself.</li>
-<li><strong>Help.</strong> <code>npx @itsaorg/ts-blueprint --help</code> lists every option.</li>
-</ul>
-<p>The other <code>@itsaorg</code> templates ship the same CLI. <code>npm run tsc:build &amp;&amp; npm run cli:export -- ../&lt;template&gt;</code> copies the compiled <code>dist/cli</code> into that template's <code>cli/</code> folder, and the CLI reads that template's own <code>package.json</code> when it runs.</p>
-<p>It needs Node.js 26 and Git. Afterwards, review <code>.github/CODEOWNERS</code>, <code>FUNDING.yml</code> and <code>CITATION.cff</code> from the rename checklist below.</p>
-<h2 id="🏗️-use-this-template" class="tsd-anchor-link">🏗️ Use this template<a href="#🏗️-use-this-template" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<ol>
-<li>Open <a href="https://github.com/itsaorg/ts-blueprint">itsaorg/ts-blueprint</a> on GitHub.</li>
-<li>Click <strong>Use this template</strong> → <strong>Create a new repository</strong>.</li>
-<li>Choose owner, name, and visibility. Create the repository.</li>
-<li>On the template dialog, <strong>include all branches</strong> (not only the default). This repo’s CI and Git Flow expect a <code>develop</code> branch on the remote. If you already created the repo without it, push <code>develop</code> from this template before day-to-day work:</li>
-</ol>
-<pre><code class="bash"><span class="hl-0">git</span><span class="hl-1"> </span><span class="hl-2">fetch</span><span class="hl-1"> </span><span class="hl-2">origin</span><br/><span class="hl-0">git</span><span class="hl-1"> </span><span class="hl-2">checkout</span><span class="hl-1"> </span><span class="hl-2">develop</span><br/><span class="hl-0">git</span><span class="hl-1"> </span><span class="hl-2">push</span><span class="hl-1"> </span><span class="hl-3">-u</span><span class="hl-1"> </span><span class="hl-2">origin</span><span class="hl-1"> </span><span class="hl-2">develop</span>
+<p>When it finishes:</p>
+<pre><code class="bash"><span class="hl-0">cd</span><span class="hl-1"> </span><span class="hl-2">my-lib</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">check</span>
 </code><button type="button">Copy</button></pre>
 
-<ol start="5">
-<li>Clone your new repository and install:</li>
-</ol>
-<pre><code class="bash"><span class="hl-0">git</span><span class="hl-1"> </span><span class="hl-2">clone</span><span class="hl-1"> &lt;</span><span class="hl-2">your-repo-HTTPS-UR</span><span class="hl-1">L&gt;</span><br/><span class="hl-0">cd</span><span class="hl-1"> &lt;</span><span class="hl-2">your-repo-director</span><span class="hl-1">y&gt;</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">clean-install</span>
-</code><button type="button">Copy</button></pre>
-
-<ol start="6">
-<li>For machine probes, install, and the CI gate:</li>
-</ol>
-<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">setup</span>
-</code><button type="button">Copy</button></pre>
-
-<p><code>npm clean-install</code> runs <code>prepare</code> (Husky, commit template, gh/npm auth when possible, label sync, git-flow init with tag prefix <code>v</code>). Prefer <code>npm clean-install</code> for a clean checkout (long form of the old <code>npm ci</code> alias). Use <code>npm install</code> only when refreshing the lockfile.</p>
-<h2 id="✏️-rename-checklist" class="tsd-anchor-link">✏️ Rename checklist<a href="#✏️-rename-checklist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>Replace blueprint identity with your package before you publish or open Trusted Publishing:</p>
+<p><code>npm run check</code> runs the same gate as CI: typecheck, format, lint, layout, tests and build. Write your code under <code>src/</code> and your tests under <code>tests/</code>.</p>
+<h2 id="🧰-init-cli-options" class="tsd-anchor-link">🧰 Init CLI options<a href="#🧰-init-cli-options" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <table>
 <thead>
 <tr>
-<th>Location</th>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-y</code>, <code>--yes</code></td>
+<td>Takes every default and asks nothing</td>
+</tr>
+<tr>
+<td><code>--name &lt;n&gt;</code>, <code>--description &lt;d&gt;</code>, <code>--author &lt;a&gt;</code>, <code>--repo &lt;o/r&gt;</code></td>
+<td>Gives the answers up front</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Shows what would change and writes nothing</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Replaces files that differ from the template</td>
+</tr>
+<tr>
+<td><code>--no-git</code></td>
+<td>Does not create the git repo</td>
+</tr>
+<tr>
+<td><code>--no-install</code></td>
+<td>Does not run <code>npm run setup</code></td>
+</tr>
+<tr>
+<td><code>--ref &lt;ref&gt;</code></td>
+<td>Copies another template tag or branch (default: the CLI's own version)</td>
+</tr>
+<tr>
+<td><code>--&lt;option&gt; &lt;choice&gt;</code></td>
+<td>Answers a question a template adds, such as <code>--mode server</code> in nextjs-blueprint (<code>--help</code> lists them)</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code> / <code>-v</code>, <code>--version</code></td>
+<td>Shows help or the version</td>
+</tr>
+</tbody>
+</table>
+<p>It is safe to run again in the same folder: files that already match are skipped, and files you changed are kept unless you pass <code>--force</code>. The new project gets the template files only, not the template's git history, pending changesets, docs site or the CLI itself.</p>
+<h2 id="🏗️-or-use-it-as-a-github-template" class="tsd-anchor-link">🏗️ Or use it as a GitHub template<a href="#🏗️-or-use-it-as-a-github-template" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ol>
+<li>Open <a href="https://github.com/itsaorg/ts-blueprint">itsaorg/ts-blueprint</a> and click <strong>Use this template</strong> → <strong>Create a new repository</strong>.</li>
+<li>Tick <strong>Include all branches</strong>, so <code>develop</code> comes along.</li>
+<li>Clone your new repository and install:</li>
+</ol>
+<pre><code class="bash"><span class="hl-0">git</span><span class="hl-1"> </span><span class="hl-2">clone</span><span class="hl-1"> &lt;</span><span class="hl-2">your-repo-ur</span><span class="hl-1">l&gt;</span><br/><span class="hl-0">cd</span><span class="hl-1"> &lt;</span><span class="hl-2">your-rep</span><span class="hl-1">o&gt;</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">setup</span>
+</code><button type="button">Copy</button></pre>
+
+<ol start="4">
+<li>Replace the blueprint identity before you publish:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>File</th>
 <th>What to change</th>
 </tr>
 </thead>
@@ -104,7 +133,7 @@
 </tr>
 <tr>
 <td><code>package-lock.json</code></td>
-<td>Refresh via <code>npm install</code> after renaming <code>package.json</code></td>
+<td>Refresh with <code>npm install</code> after renaming <code>package.json</code></td>
 </tr>
 <tr>
 <td><code>NOTICE</code></td>
@@ -112,7 +141,7 @@
 </tr>
 <tr>
 <td><code>CHANGELOG.md</code></td>
-<td>Clear or rewrite for your first release (Changesets owns later entries)</td>
+<td>Clear it for your first release</td>
 </tr>
 <tr>
 <td><code>.github/CITATION.cff</code></td>
@@ -120,133 +149,114 @@
 </tr>
 <tr>
 <td><code>.github/FUNDING.yml</code></td>
-<td>Sponsors handle</td>
+<td>Your sponsors handle</td>
+</tr>
+<tr>
+<td><code>.github/CODEOWNERS</code></td>
+<td>Your owners or team</td>
+</tr>
+<tr>
+<td><code>.github/SUPPORT.md</code></td>
+<td>Links to your repository</td>
 </tr>
 <tr>
 <td><code>configs/typedoc.json</code></td>
 <td><code>&quot;name&quot;</code></td>
 </tr>
-<tr>
-<td><code>src/**</code> file banners and examples</td>
-<td>Package import name</td>
-</tr>
-<tr>
-<td><code>tests/consumer/public-api.test.ts</code></td>
-<td>Uses <code>package.json</code> <code>name</code> automatically; no edit needed after rename</td>
-</tr>
-<tr>
-<td>npm Trusted Publishing</td>
-<td><code>npm run npm:trust</code> after the GitHub repo and <code>release.yml</code> exist</td>
-</tr>
-<tr>
-<td>Labels</td>
-<td><code>npm run gh:label:sync</code> when <code>gh</code> is authenticated</td>
-</tr>
-<tr>
-<td>GitHub repo settings</td>
-<td>See <a href="#%EF%B8%8F-operator--github-settings">Operator / GitHub settings</a></td>
-</tr>
-<tr>
-<td><code>.github/CODEOWNERS</code></td>
-<td>Replace default owners with your org/team</td>
-</tr>
-<tr>
-<td><code>.github/SUPPORT.md</code></td>
-<td>Point issue links at your repository</td>
-</tr>
 </tbody>
 </table>
-<p>Do not change portable paths under <code>.devenv</code> or the community policy files under <code>.github/</code> unless you mean to fork the toolchain.</p>
-<h2 id="⚙️-operator-github-settings" class="tsd-anchor-link">⚙️ Operator / GitHub settings<a href="#⚙️-operator-github-settings" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>These cannot live only in git. After creating the repo from the template:</p>
-<ul>
-<li>[ ] Mark the repository as a <strong>Template repository</strong> (Settings → General) if clones should offer “Use this template”</li>
-<li>[ ] Enable <strong>GitHub Pages</strong> from the <code>/docs</code> folder on <code>main</code> (or your docs branch)</li>
-<li>[ ] Protect <code>main</code> and <code>develop</code> (required checks: <code>ci</code> / <code>check</code>; dismiss stale reviews as you prefer)</li>
-<li>[ ] Bind npm <strong>Trusted Publisher</strong> to this repo’s <code>.github/workflows/release.yml</code> (<code>npm run npm:trust</code> after rename)</li>
-<li>[ ] Optionally enable <strong>Discussions</strong> so <code>.github/DISCUSSION_TEMPLATE/</code> forms appear</li>
-<li>[ ] Set description, topics, and homepage URL to match the renamed package</li>
-</ul>
-<h2 id="✅-readiness" class="tsd-anchor-link">✅ Readiness<a href="#✅-readiness" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p><strong>Ready to use (P0/P1 + closed P2 gaps in-repo):</strong> clone as a GitHub template for day-to-day library work through PR → Changesets → tag → npm Trusted Publishing. Includes publish/finish gate bypasses (policy C), <code>git:tag:version</code>, <code>npm:pack:smoke</code> in CI, FUNDING/CITATION/Discussion templates, package.json polish (<code>author</code>/<code>funding</code>/<code>sideEffects</code>, no lockfile in tarball), and Changesets-only CHANGELOG ownership.</p>
-<p>Release model: <code>changeset:add</code> on topic branches → publish opens the PR → merge → finish cleans up → on <code>release/*</code> or <code>hotfix/*</code> run <code>changeset:version</code> → publish into <code>main</code> → <code>npm run git:tag:version -- --push</code> → <code>release.yml</code> publishes → PR <code>main</code> into <code>develop</code>.</p>
-<p>Chore/docs or empty support publish without a bump: <code>npm run gf:&lt;type&gt;:publish -- --allow-no-changeset</code> (or confirm on a TTY). Solo finish without an approving review: <code>npm run gf:&lt;type&gt;:finish -- --allow-unapproved</code> (or confirm on a TTY). Merged + issue-link gates stay hard.</p>
-<h3 id="p2-backlog-later" class="tsd-anchor-link">P2 backlog (later)<a href="#p2-backlog-later" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<p><strong>Still open (upstream / org / optional):</strong></p>
-<ul>
-<li>[ ] Extra support links in SUPPORT (Discord/forum) if the org has them</li>
-<li>[ ] Optional Changesets GitHub Action that still respects version-branch rules</li>
-<li>[ ] Dependabot/Renovate tuning for the eslint/typedoc stack</li>
-<li>[ ] npm provenance badge after the first real publish</li>
-<li>[ ] Confirm Trusted Publisher binding after <code>npm:trust</code> on a renamed package</li>
-<li>[ ] Node matrix in CI if <code>engines.node</code> ever allows more than <code>.nvmrc</code> major <code>26</code></li>
-<li>[ ] Remove <code>minimatch</code> override + TypeDoc patch when upstream supports minimatch &gt;=11.0.1 (<strong>retained, blocked on upstream</strong>)</li>
-<li>[ ] Consumer clone dry-run checklist (rename → setup → feature → release dry-run)</li>
-<li>[ ] Org-level template defaults (topics, Pages <code>docs/</code>, default branch policy)</li>
-<li>[ ] Optional monorepo notes (out of scope until needed)</li>
-</ul>
-<p><strong>Closed in this pass:</strong> FUNDING.yml, CITATION.cff, DISCUSSION_TEMPLATE, tag helper, pack smoke in CI, dual <code>changelog/generate.mjs</code> removed, devenv helper tests, gate bypasses, package.json polish, operator checklist, README numbering.</p>
-<h2 id="🗺️-layout" class="tsd-anchor-link">🗺️ Layout<a href="#🗺️-layout" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<pre><code class="text">.devenv/            Script library (prepare, setup, lib, tools, deps, utils)
-.husky/             Git hooks (Husky)
-.github/            Issues, PRs, workflows, labels, CONTRIBUTING, FUNDING, CITATION
-configs/            ESLint, Prettier, Vitest, TypeDoc, tsconfig pieces
-docs/               TypeDoc GitHub Pages site (tracked)
-src/                Library source (`base/`, `types/`, package root)
-tests/              Consumer, unit, and devenv helper tests
+<p>The init CLI does most of this for you, so it is the shorter path.</p>
+<h2 id="📦-what-you-get" class="tsd-anchor-link">📦 What you get<a href="#📦-what-you-get" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<pre><code class="text">src/                Your library code (the package entry is dist/)
+tests/              Unit and consumer tests (Vitest)
+configs/            ESLint, Prettier, Vitest, TypeDoc and tsconfig pieces
+.vishwakarma/       vk.json, the config of vk
+scripts/            The few scripts of this template that vk does not have
+.github/            CI and release workflows, issue forms, PR template, labels
+.husky/             Git hooks: guard main and develop, format, lint and run the full gate
+.changeset/         Changesets for versioning
+docs/               TypeDoc site for GitHub Pages
 </code><button type="button">Copy</button></pre>
 
-<p><code>docs/</code> is the TypeDoc GitHub Pages site. Regenerate with <code>npm run docify:typedoc</code> and commit when the public API changes.</p>
-<h2 id="⌨️-key-scripts" class="tsd-anchor-link">⌨️ Key scripts<a href="#⌨️-key-scripts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h2 id="⌨️-everyday-commands" class="tsd-anchor-link">⌨️ Everyday commands<a href="#⌨️-everyday-commands" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <table>
 <thead>
 <tr>
-<th>Script</th>
-<th>Purpose</th>
+<th>Command</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>npm run setup</code></td>
-<td>Git/Node checks, <code>npm clean-install</code> (runs <code>prepare</code>), then <code>check</code></td>
-</tr>
-<tr>
-<td><code>npm run gh:label:sync</code></td>
-<td>Sync <code>.github/labels.json</code> with <code>gh</code></td>
-</tr>
-<tr>
-<td><code>npm run gh:setup</code></td>
-<td>Ensure <code>gh</code> auth, then sync labels</td>
+<td>Installs, then runs <code>check</code></td>
 </tr>
 <tr>
 <td><code>npm run check</code></td>
-<td>Typecheck, format, lint, layout, tests, build</td>
+<td>The full gate: typecheck, format, lint, layout, tests, build</td>
 </tr>
 <tr>
-<td><code>npm run npm:pack:smoke</code></td>
-<td>Dry-run pack asserts <code>dist/</code> is in the publish tarball</td>
+<td><code>npm run vitest:run</code></td>
+<td>Runs the tests</td>
 </tr>
 <tr>
-<td><code>npm run git:tag:version</code></td>
-<td>Create (and optionally <code>--push</code>) <code>v*</code> from <code>package.json</code> on <code>main</code></td>
+<td><code>npm run prettier:write</code></td>
+<td>Formats the code</td>
 </tr>
 <tr>
-<td><code>npm run docify:typedoc</code></td>
-<td>Regenerate the Pages site into <code>docs/</code></td>
+<td><code>npm run typedoc:build</code></td>
+<td>Rebuilds the API docs in <code>docs/</code></td>
+</tr>
+<tr>
+<td><code>vk gf:feature:start 12-add-login</code></td>
+<td>Starts a feature branch for issue 12</td>
+</tr>
+<tr>
+<td><code>vk changeset:add</code></td>
+<td>Records a change for the next version</td>
+</tr>
+<tr>
+<td><code>vk gf:feature:publish</code></td>
+<td>Pushes the branch and opens the pull request</td>
+</tr>
+<tr>
+<td><code>vk gf:feature:finish</code></td>
+<td>Cleans up after the merge</td>
+</tr>
+<tr>
+<td><code>vk doctor</code></td>
+<td>Checks the machine, with a fix for each problem</td>
 </tr>
 </tbody>
 </table>
-<p>The full script table and prepare/setup order live in <a href="media/CONTRIBUTING.md">CONTRIBUTING</a>. Tutorials are in <a href="media/HOW-TO.md">HOW-TO</a>.</p>
-<h2 id="🔗-links" class="tsd-anchor-link">🔗 Links<a href="#🔗-links" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Every tool comes with the project, so you never need a global TypeScript, ESLint or Vitest. For a plain <code>vk</code>, install it once with <code>npm install --global @itsaorg/vishwakarma</code>: it hands over to the version your project pins. Without that, run <code>npm run vk -- &lt;command&gt;</code>. Your project's <code>.github/CONTRIBUTING.md</code> lists every command and the full branch and release flow.</p>
+<h2 id="🚢-publishing-your-package" class="tsd-anchor-link">🚢 Publishing your package<a href="#🚢-publishing-your-package" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ol>
+<li>Reserve the npm name once from your machine: <code>vk npm:publish:local</code>. It publishes a <code>0.0.0</code> placeholder.</li>
+<li>Link npm Trusted Publishing to your repo's release workflow: <code>vk npm:trust</code>.</li>
+<li>Release through Git Flow: <code>vk gf:release:start &lt;version&gt;</code>, <code>vk changeset:version</code>, <code>vk git:commit</code>, <code>vk gf:release:publish</code>, and <code>vk gf:release:finish</code> after the merge. On <code>main</code>, <code>vk git:tag:version --push</code> pushes the <code>v*</code> tag, which publishes to npm with provenance and creates the GitHub Release. <code>vk gf:release:backmerge</code> brings <code>main</code> back into <code>develop</code>.</li>
+<li>Mark the placeholder as deprecated: <code>vk npm:deprecate:reservation</code>.</li>
+</ol>
+<h2 id="⚙️-github-settings-for-your-new-repo" class="tsd-anchor-link">⚙️ GitHub settings for your new repo<a href="#⚙️-github-settings-for-your-new-repo" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>These live in GitHub, not in git:</p>
 <ul>
-<li><a href="media/CONTRIBUTING.md">Contributing</a></li>
-<li><a href="media/HOW-TO.md">How-to FAQ</a></li>
-<li><a href="media/SUPPORT.md">Support</a></li>
-<li><a href="media/CODE_OF_CONDUCT.md">Code of Conduct</a></li>
-<li><a href="media/SECURITY.md">Security</a></li>
-<li><a href="media/CITATION.cff">Citation</a></li>
-<li><a href="media/LICENSE">License</a></li>
+<li>[ ] Protect <code>main</code> and <code>develop</code> with <code>vk gh:org:ruleset</code>, and require the <code>ci</code> check</li>
+<li>[ ] Turn on GitHub Pages from <code>/docs</code> on <code>main</code>, if you want the API docs online</li>
+<li>[ ] Set the description, topics and homepage</li>
+<li>[ ] Turn on Discussions, if you want the discussion forms</li>
+<li>[ ] Sync the labels: <code>vk gh:label:sync</code></li>
 </ul>
+<h2 id="🙋-help" class="tsd-anchor-link">🙋 Help<a href="#🙋-help" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><a href="media/HOW-TO.md">How-to guides</a></li>
+<li><a href="media/SUPPORT.md">Support</a></li>
+<li><a href="media/SECURITY.md">Security policy</a></li>
+<li><a href="https://itsaorg.github.io/ts-blueprint/">API docs</a></li>
+</ul>
+<h2 id="🤝-contributing" class="tsd-anchor-link">🤝 Contributing<a href="#🤝-contributing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>See <a href="media/CONTRIBUTING.md">CONTRIBUTING</a>.</p>
+<h2 id="📄-license" class="tsd-anchor-link">📄 License<a href="#📄-license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="media/LICENSE">Apache-2.0</a>. Please follow the <a href="media/CODE_OF_CONDUCT.md">Code of Conduct</a> and cite it with <a href="media/CITATION.cff">CITATION.cff</a>.</p>
 </div></div>
 <div class="col-sidebar">
 <div class="page-menu">
@@ -266,17 +276,16 @@ tests/              Consumer, unit, and devenv helper tests
 <ul>
 <li><a href="#🗂️-table-of-contents"><span>🗂️ <wbr/>Table <wbr/>Of <wbr/>Contents</span></a></li>
 <li><a href="#📋-requirements"><span>📋 <wbr/>Requirements</span></a></li>
-<li><a href="#🚀-quick-start-with-the-init-cli"><span>🚀 <wbr/>Quick start with the init <wbr/>CLI</span></a></li>
-<li><a href="#🏗️-use-this-template"><span>🏗️ <wbr/>Use this template</span></a></li>
-<li><a href="#✏️-rename-checklist"><span>✏️ <wbr/>Rename checklist</span></a></li>
-<li><a href="#⚙️-operator-github-settings"><span>⚙️ <wbr/>Operator / <wbr/>Git<wbr/>Hub settings</span></a></li>
-<li><a href="#✅-readiness"><span>✅ <wbr/>Readiness</span></a></li>
-<li>
-<ul>
-<li><a href="#p2-backlog-later"><span>P2 backlog (later)</span></a></li></ul></li>
-<li><a href="#🗺️-layout"><span>🗺️ <wbr/>Layout</span></a></li>
-<li><a href="#⌨️-key-scripts"><span>⌨️ <wbr/>Key scripts</span></a></li>
-<li><a href="#🔗-links"><span>🔗 <wbr/>Links</span></a></li></ul></div></details></div>
+<li><a href="#🚀-quick-start"><span>🚀 <wbr/>Quick start</span></a></li>
+<li><a href="#🧰-init-cli-options"><span>🧰 <wbr/>Init <wbr/>CLI options</span></a></li>
+<li><a href="#🏗️-or-use-it-as-a-github-template"><span>🏗️ <wbr/>Or use it as a <wbr/>Git<wbr/>Hub template</span></a></li>
+<li><a href="#📦-what-you-get"><span>📦 <wbr/>What you get</span></a></li>
+<li><a href="#⌨️-everyday-commands"><span>⌨️ <wbr/>Everyday commands</span></a></li>
+<li><a href="#🚢-publishing-your-package"><span>🚢 <wbr/>Publishing your package</span></a></li>
+<li><a href="#⚙️-github-settings-for-your-new-repo"><span>⚙️ <wbr/>Git<wbr/>Hub settings for your new repo</span></a></li>
+<li><a href="#🙋-help"><span>🙋 <wbr/>Help</span></a></li>
+<li><a href="#🤝-contributing"><span>🤝 <wbr/>Contributing</span></a></li>
+<li><a href="#📄-license"><span>📄 <wbr/>License</span></a></li></ul></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="modules.html">@itsaorg/ts-blueprint</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

@@ -2,7 +2,7 @@
 
 Command-by-command guides for this repository. Reference details (script table, hooks, labels) stay in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Use **`npm clean-install`** for lockfile installs (same command as the old `npm ci` alias). This repo uses the long name so install is not confused with continuous integration.
+The guides write `vk <command>`. That works after `npm install --global @itsaorg/vishwakarma`. Without it, run `npm run vk -- <command>`.
 
 ## 🗂️ Table of contents
 
@@ -28,7 +28,7 @@ Use **`npm clean-install`** for lockfile installs (same command as the old `npm 
 
 ## 🖥️ What do I do before cloning?
 
-Install tools on your machine first. On Windows, use Git Bash.
+Install Git, Node.js and npm first.
 
 ```bash
 git --version
@@ -44,11 +44,7 @@ npm -v
 
 Node must match `.nvmrc` (this repo uses Node 26).
 
-```bash
-git flow version
-```
-
-If that fails and you will start topic branches with `git flow` or `.devenv/tools/git-flow/*`, install Git Flow AVH from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation), then re-run `git flow version`. Helpers print the same install guide when AVH is missing.
+After the install, `vk doctor` checks everything else, such as the GitHub CLI.
 
 ## 🌱 What do I do after cloning?
 
@@ -76,9 +72,9 @@ Prefer a lockfile install:
 npm clean-install
 ```
 
-That runs the `prepare` lifecycle (Husky, git commit template, gh/npm auth when possible, label sync). See [What does `npm prepare` run?](#-what-does-npm-prepare-run).
+That runs the `prepare` lifecycle (hooks and the git commit template). See [What does `npm prepare` run?](#-what-does-npm-prepare-run).
 
-For machine probes, install, and the CI gate in one step:
+For the install and the CI gate in one step:
 
 ```bash
 npm run setup
@@ -90,14 +86,11 @@ Use `npm install` only when a maintainer asked you to refresh `package-lock.json
 
 `prepare` runs after every `npm clean-install` / `npm install`. Order:
 
-1. `husky:prepare` — install hooks under `.husky/`
-2. `git:setup` — fail if git is missing; set local `commit.template`
-3. `node:setup` — soft-check Node vs `.nvmrc` (else `engines.node`)
-4. `gh:setup` — `gh` auth and exclusive label sync when allowed (skips in CI)
-5. `npm:setup` — `npm whoami` / `npm login` on a TTY (skips in CI; never `npm:trust`)
-6. `gf:setup` — soft-skip if missing; else ensure Git Flow init for `main`/`develop`
+1. `husky` installs the hooks in `.husky/`
+2. `vk git:setup` sets the local `commit.template`
+3. The TypeDoc patch for minimatch 11 goes in
 
-The sequence is idempotent. It does not run `npm clean-install`, `npm run check`, or Trusted Publishing setup.
+You can run it again at any time. It never signs in to anything and changes nothing on GitHub or npm.
 
 ## 🎫 When do I open which issue?
 
@@ -117,35 +110,29 @@ The template applies the type label. Maintainers set Status, Priority, and Git F
 
 ## 📌 What do I do after the issue exists?
 
-Feature and bugfix **start** resolve the issue **before** naming the branch (GitHub assigns numbers only at create time).
-
-On a TTY with no args, start lists open issues and asks you to pick one, or choose **0** to create. Create seeds `.git/ISSUE_EDITMSG` from the form that matches the typed command (`gf:feature:start` → Feature request, `gf:bugfix:start` → Bug report, release/hotfix/support → Chore or docs) with no form chooser; the raw issue-gate CLI still offers the 1/2/3 picker when no type is set. After the editor closes, `gh issue create` applies the form’s YAML labels plus the matching Git Flow label (for feature: `✨ Feature Request` and `🌟 Git Flow: Feature`). On a TTY you can add extra labels; defaults are never removed. Publish applies the same Git Flow default when it creates a PR. The branch name becomes `<number>-<slug>` from the created or chosen issue title. Pass an existing `<number>-<slug>` to skip the picker. Non-interactive shells require that explicit name.
+Start a branch with the number of the issue in front of its name:
 
 ```bash
-git checkout develop
+vk gf:feature:start 42-add-login
 ```
 
-```bash
-git pull origin develop
-```
+`vk` fetches `develop` from GitHub and starts from there, so you don't have to pull first. It stops when tracked files have changes, or when the issue is closed or missing. Use `bugfix` the same way.
 
-```bash
-npm run gf:feature:start
-```
+| Option       | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `--issue 42` | Links an issue that is not in the name, for example for a release |
+| `--no-issue` | Starts without an issue                                           |
+| `--worktree` | Puts the branch in its own folder outside the repo                |
 
-```bash
-npm run gf:feature:start -- 42-add-login
-```
-
-Prefer the npm script over raw `git flow feature start` so the issue gate runs. Use `bugfix` the same way. **Every** type start resolves an issue (picker/create or `--issue <n>`), requires a clean working tree, and (for feature/bugfix/release) a fully synced `develop`, or (hotfix) a synced `main`. Release/hotfix/support keep semver/support names and store `#N` in `.git/CURRENT_ISSUE` for publish/finish.
+No issue yet? `vk gh:issue:create --title "✨ FR: Add login" --body-file issue.md` creates one and suggests the branch name.
 
 ## 🧭 Who owns Start / Publish / Finish?
 
-| Script      | Owns                                                     | Does not own                   |
-| ----------- | -------------------------------------------------------- | ------------------------------ |
-| **Start**   | Issue pick/create; clean synced base; branch create      | Push, PRs, merge               |
-| **Publish** | Changeset gate; push; PR pick/create (`.git/PR_EDITMSG`) | Merge, branch delete           |
-| **Finish**  | PR resolve; CI; approve gate; `gh pr merge`; cleanup     | Creating issues or opening PRs |
+| Command     | Owns                                                                          | Does not own               |
+| ----------- | ----------------------------------------------------------------------------- | -------------------------- |
+| **Start**   | Issue check, newest base, branch or worktree                                  | Push, pull requests, merge |
+| **Publish** | Changeset check, push, pull request                                           | Merge, branch delete       |
+| **Finish**  | Closes the issue, removes the branch and worktree. Merges only with `--merge` | Opening pull requests      |
 
 ## 🤖 Where do Dependabot PRs land?
 
@@ -154,7 +141,7 @@ Dependabot reads `.github/dependabot.yml` from the **default branch (`main`) onl
 Ops checklist:
 
 1. Confirm the live config on **`main`** still has `target-branch: "develop"` (Dependabot ignores the file on other branches for scheduling).
-2. Review and merge Dependabot PRs into **`develop`** with `gh pr merge --merge` (same merge-commit policy as other PRs).
+2. Review and merge Dependabot PRs into **`develop`** with `vk gh:pr:dependabot merge <n>` (same merge-commit policy as other PRs).
 3. Promote dependency bumps to production only via **`release/*` → `main`** (or **`hotfix/*`** when production is blocked).
 4. Never open a sync PR from `develop` into `main`, and never retarget Dependabot updates at `main`.
 
@@ -165,13 +152,13 @@ Tag-triggered publishes use GitHub Actions OIDC against `.github/workflows/relea
 1. Authenticate locally (`npm whoami` must succeed), then run:
 
 ```bash
-npm run npm:trust
+vk npm:trust
 ```
 
-(Non-interactive: `node .devenv/tools/npm/publish/trust.mjs -y` after you confirm the owner/repo and workflow name.)
+Add `--dry-run` to see which repo and workflow it links first.
 
 2. On the package page at npmjs.com, confirm the Trusted Publisher is this GitHub repo and workflow **`release.yml`**.
-3. Cut a release onto `main`, then `npm run git:tag:version -- --push`. `release.yml` runs `check`, publishes with provenance via OIDC, and creates the GitHub Release (the Release step still runs if publish fails after `check` succeeded).
+3. Cut a release onto `main`, then `vk git:tag:version --push`. `release.yml` runs `check`, publishes with provenance via OIDC, and creates the GitHub Release (the Release step still runs if publish fails after `check` succeeded).
 4. Verify: `npm view <pkg> dist-tags` and the GitHub Release for the tag.
 
 Emergency fallback when OIDC publish fails (E404/E401) after a green `check`: keep the GitHub Release, then republish that exact version with a **valid** automation token. Confirm `npm whoami` first. Write the token only into a local or runner `.npmrc` / env (`NODE_AUTH_TOKEN` / `NPM_TOKEN`)—never commit tokens or paste them into the repo. Prefer fixing Trusted Publishing so the next tag uses OIDC again; do not wire `NPM_TOKEN` into `release.yml` as the default path.
@@ -192,201 +179,185 @@ Tags use the `v` prefix (for example `v0.1.0`).
 
 ## 💻 How do I work day to day on a topic branch?
 
-Edit under `src/` (and tests). Commit with Conventional Commits. When the published package should bump, add a pending Changeset on the topic branch (not on `main`, `develop`, or `release/*`). You can run `npm run changeset:add`, or let **publish** guide a canonical pending file (`@changesets/write` / human-id name). On a feature branch, publish prompts **minor** or **major** plus a summary; bugfix/hotfix/support guided writes use **patch**.
-
-```bash
-npm run changeset:add
-```
-
-```bash
-git add -A
-```
-
-```bash
-git commit
-```
+Edit under `src/` (and tests), and run the gate:
 
 ```bash
 npm run check
 ```
 
+When the published package should bump, add a changeset. It asks for the version step, a summary and the points:
+
+```bash
+vk changeset:add
+```
+
+Commit with Conventional Commits. The hooks run `lint-staged`, `check` and `commitlint`:
+
+```bash
+vk git:commit --all --message "feat: add login"
+```
+
+When `develop` moved on, bring it into your branch:
+
+```bash
+vk git:sync:base
+```
+
 ## 🚀 How do I publish a feature or bugfix (open the PR)?
 
-**Publish** pushes and opens/selects the pull request. **Finish** owns approve/CI/merge and cleanup. Do **not** use `git flow feature finish` / `git flow bugfix finish` — that merges locally and skips CI.
-
-Publish requires at least one pending `.changeset/*.md` file (or a release/hotfix version already applied). For chore/docs or an empty support line with no package bump, bypass with a flag or confirm on a TTY:
+Write the text of the pull request from the template into a file under `.git/`, so it can't be committed by accident. Then publish:
 
 ```bash
-npm run gf:feature:publish
+vk gf:feature:publish --title "✨ FR: Add login" --body-file .git/pr-body.md
 ```
+
+It checks that the branch has a changeset, pushes, and opens the pull request into `develop`. For docs, chores or anything else without a version step:
 
 ```bash
-npm run gf:feature:publish -- --allow-no-changeset
+vk gf:feature:publish --allow-no-changeset --body-file .git/pr-body.md
 ```
 
-That runs the pending-changeset gate, pushes, then either picks an existing open PR for this head (or `--pr <n>`) or opens `.git/PR_EDITMSG` (seeded from the PR template, with `Closes #N` from the branch name or `.git/CURRENT_ISSUE`). On a TTY, create also prompts for PR assignees (same collaborator list as issues; skipped non-interactively). After create (and when attaching an existing open PR), publish links the issue **Development** sidebar via GraphQL `addCloseIssueReferences` (keywords alone do not link when base ≠ default). Fill **Summary** in the editor; empty Summary aborts create. Non-interactive shells must pass `--body-file <path>`. Prefer an ephemeral path under `.git/` (for example `.git/pr-body.md`); delete it after the PR opens, and never commit it:
+`--draft`, `--label` and `--assignee` work as you'd expect. To change the text later, use `vk gh:pr:edit <n> --body-file .git/pr-body.md`. For a bugfix, use `vk gf:bugfix:publish`.
 
-```bash
-npm run gf:feature:publish -- --allow-no-changeset --body-file .git/pr-body.md
-```
-
-If `gh pr edit` fails with a Projects (classic) / `projectCards` GraphQL error, update title/body with REST `gh api …/pulls/N -X PATCH`. For bugfix:
-
-```bash
-npm run gf:bugfix:publish
-```
+Do **not** use `git flow feature finish`. That merges locally and skips CI.
 
 ## ✨ How do I finish a feature or bugfix?
 
-Stay on the topic branch. Finish requires a clean tree and a published remote branch, resolves the PR (pick / `--pr`), requires CI green + approving review + issue link when known, then **merges** with a merge commit by default (full history). On a TTY you can pick squash; `--merge` / `--squash` skip the prompt. After merge it **closes the linked issue** if still open (needed for PRs into `develop` — GitHub only auto-closes on the default branch), deletes the topic branch locally and on origin, and **fails** if the remote ref still exists after delete.
-
-Branch protection requires an approving review. GitHub blocks **self-approve** on your own PR: leave an emoji **comment** review, then merge with admin bypass when you are the sole author (`gh pr merge <n> --merge --admin`). Keep required reviews for everyone else’s PRs. Solo maintainers for the finish script gate:
+Wait for the checks:
 
 ```bash
-npm run gf:feature:finish -- --allow-unapproved --merge
+vk gh:pr:checks 25 --watch
 ```
 
-```bash
-npm run gf:feature:finish -- --allow-unapproved --pr 25 --merge
-```
+Review and merge with one command. It approves, or comments when the pull request is your own, because GitHub does not let you approve your own work. Then it makes a merge commit and finishes the branch:
 
 ```bash
-npm run gf:bugfix:finish
+vk gh:pr:review:merge 25 --body-file .git/review.md
 ```
+
+When somebody merged it on GitHub already, only clean up. This closes the issue and removes the branch here and on GitHub:
+
+```bash
+vk gf:feature:finish
+```
+
+If you work alone, `vk gf:feature:finish --merge --allow-unapproved` merges a green pull request without a review. `--admin` uses admin rights to pass branch protection.
 
 ## 📦 How do I cut a release?
 
-Release uses **Changesets for the version bump** and a **git tag to publish**. Feature/bugfix PRs into `develop` should include a Changesets file when the published package should bump. Semver type follows API impact (not branch name): features are usually minor/major; bugfixes and chores are often patch.
-
-`gf:release:start` / `gf:hotfix:start` refuse a version that is not **strictly greater** than the floor of max(npm registry versions, local `v*` tags). Never cut a lower line as `latest` after a higher version was published.
-
-`gf:release:start` also runs `npm run npm:deps:outdated -- --strict` and refuses the release when Dependabot would open a pull request for any dependency. A release merges into `main`, and a repo created from this template copies `main`, so stale dependencies there turn into a batch of Dependabot pull requests in every new repo. A major bump that `.github/dependabot.yml` ignores does not count. Fix the lag with `npm run npm:deps:update` on a feature branch, or pass `--allow-outdated` when I mean to release anyway.
-
-Tag-triggered `npm:publish:worker` picks a dist-tag from registry state: `latest` when the local version is above the registry max; otherwise `line-v{major}` (e.g. `0.1.1` while `1.0.0` exists → `--tag line-v0`; bare `v0` is rejected by npm as a SemVer range). Override with `NPM_DIST_TAG`. After the tag push, confirm `npm view <pkg> dist-tags` and the GitHub Release (workflow still creates the Release if publish fails after `check`).
+Changesets decide the version, and a git tag publishes it. Look at what is waiting:
 
 ```bash
-git checkout develop
+vk changeset:status
+```
+
+Start the release from the newest `develop`. It stops when the version is not above the last tag, or when Dependabot would still update a dependency. A repo created from this template copies `main`, so stale dependencies there turn into a batch of pull requests in every new repo. Fix that with `vk npm:deps:update` on its own branch, or pass `--allow-outdated`:
+
+```bash
+vk gf:release:start <x.y.z>
+```
+
+On the release branch, turn the changesets into the version and the changelog, then commit:
+
+```bash
+vk changeset:version
 ```
 
 ```bash
-git pull origin develop
+vk git:commit --all --message "chore(release): version <x.y.z>"
+```
+
+Open the pull request into `main`:
+
+```bash
+vk gf:release:publish --title "🚀 Release: <x.y.z>" --body-file .git/pr-body.md
+```
+
+After the merge on GitHub:
+
+```bash
+vk gf:release:finish
+```
+
+Then tag `main`. The pushed tag runs `release.yml`: check, publish to npm, GitHub Release with the changelog text. The GitHub Release is created even when the publish step fails after a green check:
+
+```bash
+vk git:switch main
 ```
 
 ```bash
-npm run changeset:status
+vk git:pull
 ```
 
 ```bash
-npm run gf:release:start -- <x.y.z>
-```
-
-On `release/<x.y.z>` only (never on `develop` or `main`):
-
-```bash
-npm run changeset:version
-```
-
-Confirm `package.json` version matches the branch name. Publish opens the PR into `main` (pending files **or** version already applied):
-
-```bash
-npm run gf:release:publish
-```
-
-After review + merge on GitHub:
-
-```bash
-npm run gf:release:finish
-```
-
-Finish refuses leftover pending changesets and requires `package.json` version to match `release/<x.y.z>`. Then on `main`, tag **exactly** the version in `package.json`:
-
-```bash
-git checkout main
+vk git:tag:version --push
 ```
 
 ```bash
-git pull origin main
+vk gh:release:status v<x.y.z> --watch
 ```
+
+**Mandatory:** bring `main` back into `develop`:
 
 ```bash
-npm run git:tag:version -- --push
+vk gf:release:backmerge
 ```
 
-Pushing the `v*` tag runs `.github/workflows/release.yml` (check → `npm:release` → GitHub Release). The Release step runs when `check` succeeded even if publish failed. Equivalent raw commands: `git tag -a "v$(node -p "require('./package.json').version")" -m "…"` then `git push origin "v…"`.
-
-**Mandatory:** open a second pull request from `main` into `develop` so integration stays current.
+A version below the highest one on npm gets the tag `line-v<major>` instead of `latest`.
 
 ## 🚑 How do I finish a hotfix?
 
-Hotfixes almost always use a **patch** Changeset. Start from `main`:
+A hotfix starts from `main` and is almost always a **patch**:
 
 ```bash
-git checkout main
+vk gf:hotfix:start <x.y.z>
+```
+
+Fix it, then add and apply the changeset:
+
+```bash
+vk changeset:add
 ```
 
 ```bash
-git pull origin main
+vk changeset:version
 ```
 
 ```bash
-npm run gf:hotfix:start -- <x.y.z>
+vk git:commit --all --message "fix: <what you fixed>"
 ```
 
 ```bash
-npm run changeset:add
+vk gf:hotfix:publish --body-file .git/pr-body.md
 ```
 
-```bash
-npm run changeset:version
-```
-
-```bash
-npm run gf:hotfix:publish
-```
-
-After review + merge on GitHub:
-
-```bash
-npm run gf:hotfix:finish
-```
-
-After green CI on `main`, tag with `npm run git:tag:version -- --push` (same as release). `release.yml` publishes.
-
-**Mandatory:** open a second PR from `main` into `develop` so the fix is not lost.
+After the merge, run `vk gf:hotfix:finish`, then tag `main` and run `vk gf:release:backmerge` as for a release, so `develop` gets the fix too.
 
 ## 🛟 When do I use a support branch?
 
-Use `support/<name>` for a long-lived maintenance line that must stay separate from current `develop` work. Start it from the appropriate base commit. Day-to-day maintenance opens feature/bugfix PRs **into that support branch**. Git Flow AVH only has `support start`; this repo adds `publish` / `finish` wrappers for syncing or retiring the line itself.
+Use `support/<name>` for a long-lived maintenance line that must stay separate from current `develop` work. Start it from a tag or commit. Day-to-day maintenance opens feature and bugfix pull requests **into that support branch**.
 
 ```bash
-npm run gf:support:start -- <name> <base>
+vk gf:support:start 1.x v1.2.0
 ```
 
 ```bash
-npm run changeset:add
+vk gf:support:publish --base main --allow-no-changeset
 ```
 
-```bash
-npm run gf:support:publish -- --allow-no-changeset
-```
-
-(Default PR base is `main`; pass `--base` or answer the interactive prompt. Use `--allow-no-changeset` when the new support line has no package bump yet.)
-
-After review + merge when retiring/syncing the line:
+After the merge, when you retire the line:
 
 ```bash
-npm run gf:support:finish
+vk gf:support:finish
 ```
 
 ## 📝 What is `changeset:add` vs `CHANGELOG.md`?
 
-`npm run changeset:add` creates a pending note under `.changeset/` (which package, which semver bump, and a short summary). It does **not** edit `package.json` or `CHANGELOG.md`. Refuse to run it on `main`, `develop`, or `release/*`.
+`vk changeset:add` writes a note under `.changeset/` with the version step and what changed. It does **not** edit `package.json` or `CHANGELOG.md`, and it works on feature, bugfix, hotfix and support branches.
 
-`npm run gf:<type>:publish` requires those pending files. On a TTY with none, it can guide a write (feature: major|minor; others: patch) using canonical filenames. For `release`/`hotfix`, it offers `changeset:version` when pendings remain so `package.json` matches the branch version. Bypass with `--allow-no-changeset` or a TTY confirm for chore/docs/empty support only (not while release/hotfix pendings remain).
+`vk changeset:version` works on `release/*` and `hotfix/*`. It moves the notes into `CHANGELOG.md`, sets the version in `package.json` and `package-lock.json`, and deletes the notes. It stops at a note without emojis or lists, unless you pass `--allow-plain`.
 
-`npm run changeset:version` (only on `release/*` or `hotfix/*`, clean working tree) consumes pending notes into `CHANGELOG.md`, bumps `package.json`, and deletes the pending files. There is no separate conventional-changelog generator — Changesets owns `CHANGELOG.md`.
-
-Boolean HEAD/repo gates live as one function per file under `.devenv/tools/git-flow/utils/gates/`. Creating an issue via start can assign collaborators (`gh` collaborator list) before `gh issue create`.
+`vk changeset:notes v1.2.0` prints the changelog text of one version. The release workflow puts it on the GitHub Release page.
 
 ## ⏭️ How do I skip hooks once?
 

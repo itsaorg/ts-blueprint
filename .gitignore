@@ -2,7 +2,7 @@
 # 🙈 .gitignore — paths Git must not track
 # =============================================================================
 # 📌 Purpose: keep install trees, build output, secrets, and editor junk
-#    out of commits. Source, configs, .github/, .husky/, and .devenv/ stay tracked.
+#    out of commits. Source, configs, .github/, .husky/, .vishwakarma/ and scripts/ stay tracked.
 # ⚠️ Path is REQUIRED: repo-root `.gitignore`.
 # ▶️ Example: `npm run tsc:build` writes dist/, and `git status` does not list it.
 # =============================================================================
@@ -19,7 +19,7 @@ web_modules/
 # 📦 bower_components/: Bower dependency directory
 bower_components/
 
-# 🏗️ /dist/: repository-root tsc output. The leading slash keeps .devenv/deps/dist tracked.
+# 🏗️ /dist/: repository-root tsc output. The leading slash keeps a nested dist/ tracked.
 /dist/
 
 # 🏗️ build/Release: compiled Node native addons
@@ -196,5 +196,5 @@ rough.txt
 # 🗒️ prompt.txt: local prompt drafts
 prompt.txt
 
-# 📌 .devenv/ is committed setup code. Do not ignore it.
+# 📌 .vishwakarma/ is the committed config of vk. Do not ignore it.
 #    Also leave .vscode/, .github/, .husky/, src/, configs/, and public tracked.

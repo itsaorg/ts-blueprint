@@ -1,9 +1,9 @@
 # =============================================================================
 # 🚀 release — publish to npm + GitHub Release on version tags
 # =============================================================================
-# 📌 Purpose: on `v*` tag push, `npm run check`, then `npm run npm:release`
-#    (tsc:build + npm:publish:worker with OIDC provenance), then
-#    `gh release create` with generated notes.
+# 📌 Purpose: on `v*` tag push, `npm run check`, then `vk npm:release`
+#    (build task + npm publish with OIDC provenance), then
+#    `gh release create` with the changelog text and generated notes.
 # 🔐 Trusted Publishing binds to THIS filename (`release.yml`).
 # ▶️ Example trigger: `git push origin v0.1.0` after git-flow release finish.
 # =============================================================================
@@ -42,9 +42,9 @@ jobs:
       # ✅ check: full CI gate
       - id: check
         run: npm run check
-      # 🚢 npm:release: build + publish worker (registry-aware dist-tag)
+      # 🚢 npm:release: build + publish (registry-aware dist-tag)
       - id: publish
-        run: npm run npm:release
+        run: npm run vk -- npm:release --yes
       # 📢 Create GitHub Release even when publish fails (after check passed)
       - name: Create GitHub Release
         if: ${{ always() && steps.check.outcome == 'success' }}
@@ -56,5 +56,7 @@ jobs:
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             echo "GitHub Release ${GITHUB_REF_NAME} already exists — skipping create."
           else
-            gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+            notes="${RUNNER_TEMP}/notes.md"
+            npm run -s vk -- changeset:notes "${GITHUB_REF_NAME}" > "${notes}" || : > "${notes}"
+            gh release create "${GITHUB_REF_NAME}" --notes-file "${notes}" --generate-notes --verify-tag
           fi
